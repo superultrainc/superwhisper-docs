@@ -94,6 +94,46 @@ Every integration can also be installed from the terminal. Restart the agent aft
 Cursor is supported through the [Agent Plugins pane](#set-up) only; it has no manual install command yet.
 </Note>
 
+## Answer your agent
+
+When the agent finishes a turn, asks a question, or needs permission, a card pops up. It shows the agent, the project and branch, the session's title, and the agent's last message, formatted the way the agent wrote it.
+
+- **Reply**: type in the reply box, or press your recording shortcut (**⌥ Space** by default) and dictate into it. Press **Return** or click **Send**. The agent picks up your reply and keeps working.
+- **Attach**: paste an image or files copied in Finder into the reply box to send them along with your message.
+- **Skip**: click **Dismiss** or press **Esc** twice. The agent carries on in the terminal as if Superwhisper weren't there.
+
+### Approve tool use
+
+When the agent wants to run a command or edit a file, the card shows the request and numbered options. Click one, or type its number and press **Return**.
+
+| Option | What it does |
+| --- | --- |
+| **Yes** | Allows this one request. |
+| **Always allow** | Claude Code only, and worded for the request (for example *Always allow in src* or *Allow all Edit this session*). Allows this kind of request from now on and saves the rule to the project's `.claude/settings.local.json`. |
+| **Bypass permissions for this session** | Allows every request from this session without asking. A **bypass** label appears on the card; click its **×** to turn it off. |
+| **No** | Declines the request. |
+
+Anything else you type or dictate declines the request and passes your words to the agent as the reason.
+
+### Answer questions
+
+When the agent asks a multiple-choice question, the options appear as buttons. Click one, or type its number. If more than one answer is allowed, select several (or type numbers like `1,3`) and click **Send**. When the agent asks several questions at once, **Next** moves to the next one. You can always type or dictate an answer of your own instead.
+
+### Several agents at once
+
+If more than one agent needs you, the cards line up. A badge on the card shows how many more are waiting, and the next one appears as soon as you reply to or dismiss the current one.
+
+## When Superwhisper stays out of the way
+
+- **You're already in the terminal**: if the app running the agent is in front, Superwhisper plays the chime and lets the agent ask in the terminal instead. Inside tmux, the card always appears.
+- **You're dictating**: the card waits until your dictation finishes.
+- **You moved on in the terminal**: the card closes on its own when you send the agent a new prompt or press **Ctrl+C** there.
+- **You didn't answer**: after 30 minutes the card closes and the agent continues in the terminal.
+
+To stop the cards for one session, hover the agent's icon on the card and click the **×**, or right-click the card's header and choose **Disable for session**. Other sessions are unaffected.
+
+The chime follows Superwhisper's sound effects setting; turn sound effects off to silence it.
+
 ## Manage or remove the plugin
 
 The plugin lives in each agent's own settings, so you manage it from the agent's side:
