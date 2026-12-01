@@ -337,6 +337,86 @@
     {
       "source": "/meetings",
       "destination": "/meetings/overview"
+    },
+    {
+      "source": "/getting-started",
+      "destination": "/get-started/quickstart"
+    },
+    {
+      "source": "/getting-started/quickstart",
+      "destination": "/get-started/quickstart"
+    },
+    {
+      "source": "/get-started/quick-start",
+      "destination": "/get-started/quickstart"
+    },
+    {
+      "source": "/introduction",
+      "destination": "/get-started/introduction"
+    },
+    {
+      "source": "/modes/overview",
+      "destination": "/modes/modes"
+    },
+    {
+      "source": "/modes/built-in-modes",
+      "destination": "/modes/built-in"
+    },
+    {
+      "source": "/modes/custom-modes",
+      "destination": "/modes/custom"
+    },
+    {
+      "source": "/features/coding-agents",
+      "destination": "/get-started/coding-agents"
+    },
+    {
+      "source": "/get-started/vocabulary",
+      "destination": "/get-started/interface-vocabulary"
+    },
+    {
+      "source": "/vocabulary",
+      "destination": "/get-started/interface-vocabulary"
+    },
+    {
+      "source": "/features/vocabulary",
+      "destination": "/get-started/interface-vocabulary"
+    },
+    {
+      "source": "/get-started/interface-replacements",
+      "destination": "/get-started/interface-vocabulary"
+    },
+    {
+      "source": "/get-started/interface-recording-window",
+      "destination": "/get-started/interface-rec-window"
+    },
+    {
+      "source": "/get-started/interface-menubar",
+      "destination": "/get-started/interface-menu-bar"
+    },
+    {
+      "source": "/models/voice-models",
+      "destination": "/models/voice"
+    },
+    {
+      "source": "/meetings/sharing",
+      "destination": "/meetings/share"
+    },
+    {
+      "source": "/get-started/plans",
+      "destination": "/billing/plans"
+    },
+    {
+      "source": "/get-started/pricing",
+      "destination": "/billing/plans"
+    },
+    {
+      "source": "/plans",
+      "destination": "/billing/plans"
+    },
+    {
+      "source": "/billing/refunds",
+      "destination": "/billing/manage-subscription"
     }
   ],
   "footer": {
