@@ -1,6 +1,6 @@
 page,images,planned,to_do
 billing/activate.mdx,license-activation.png;license-active.png;license-options.png;license-panel.png,,1
-billing/manage-subscription.mdx,app-store-account.png,,0
+billing/manage-subscription.mdx,app-store-account.png;billing-portal-edit-profile.png;billing-portal-invoice.png;billing-portal-overview.png;billing-portal-sign-in.png;billing-portal-subscription.png;billing-portal-update-plan.png;billing-portal-wallet.png,,0
 common-issues/diagnostics.mdx,configuration-2.png,,1
 common-issues/hallucinations.mdx,settings-audio-processing.png,,0
 common-issues/language-detection.mdx,vocabulary.png,,1
