@@ -20,6 +20,84 @@ The provisioning flow works as follows:
 3. When a user initiates their first SSO login, their account is created and a seat is allocated
 4. Deprovisioning a user in your identity provider removes them from your organization, deactivates their license, and frees up their seat
 
+## What your identity provider sees
+
+Superwhisper speaks SCIM 2.0 for users. Because accounts are created at first login, a few requests behave differently from a directory that creates accounts on demand. This table shows what each request does.
+
+| Request | What Superwhisper does |
+|---|---|
+| `POST /Users` | Returns `201 Created` and never `409`. If the person is already a member of your organization, the response carries their existing Superwhisper `id`, so they are linked right away. If not, nothing is created yet and the response is a placeholder whose `id` is their email. |
+| `GET /Users` | Returns every current member of your organization as a standard `ListResponse`, with `startIndex` and `count` paging. |
+| `GET /Users?filter=userName eq "user@example.com"` | Returns one result for that email. A member returns their account. Anyone else returns a placeholder, so your identity provider can link the user before their first login. |
+| `GET /Users/{id}` | Accepts a Superwhisper `id` or an email. An email with no account returns a placeholder. |
+| `PUT` or `PATCH` with `active: false`, or `DELETE /Users/{id}` | Removes the user from your organization, deactivates their license, and frees up their seat. |
+| `PUT` or `PATCH` with `active: true` | Restores a user who was deprovisioned through SCIM, along with their license. |
+| Other attribute updates | Accepted, with no change. Names and emails come from SSO. |
+
+### Listing users
+
+`GET /Users` with no filter returns the people who are members of your organization right now. Use it for account aggregation and access reviews.
+
+- **Paging.** `startIndex` is 1-based and defaults to `1`. `count` defaults to `100` and has a maximum of `1000`. `totalResults` is the full member count, not the size of the page. `count=0` returns only `totalResults`.
+- **Who is included.** Everyone who has signed in and is a member, including people who joined through SSO before you turned SCIM on.
+- **Who is not included.** People you have assigned but who have not signed in yet, and people who have been deprovisioned. They appear once they sign in.
+- **Filters.** `userName eq` is the only supported filter. Any other filter returns an empty list.
+
+```bash
+curl "https://api.superwhisper.com/scim/v2/Users?startIndex=1&count=100" \
+  -H "Authorization: Bearer YOUR_SCIM_TOKEN"
+```
+
+```json
+{
+  "schemas": ["urn:ietf:params:scim:api:messages:2.0:ListResponse"],
+  "totalResults": 250,
+  "startIndex": 1,
+  "itemsPerPage": 100,
+  "Resources": [
+    {
+      "schemas": ["urn:ietf:params:scim:schemas:core:2.0:User"],
+      "id": "a1b2c3d4",
+      "userName": "user@example.com",
+      "emails": [{ "value": "user@example.com", "primary": true }],
+      "name": { "formatted": "Example User" },
+      "active": true,
+      "meta": {
+        "resourceType": "User",
+        "location": "https://api.superwhisper.com/scim/v2/Users/a1b2c3d4"
+      }
+    }
+  ]
+}
+```
+
+<Note>
+A lookup by email always returns a match, so it does not tell you whether someone has an account yet. To see who has an account today, page through `GET /Users` with no filter. Placeholders never appear in that list.
+</Note>
+
+### Common questions
+
+<AccordionGroup>
+  <Accordion title="What happens when we create a user who already signed in through SSO?">
+    They are linked, not duplicated. `POST /Users` returns `201` with the existing account's `id`, and you will not see a `409`. Nothing changes on their account or seat.
+  </Accordion>
+  <Accordion title="We created users, but the list shows fewer accounts than we assigned. Why?">
+    A user appears in `GET /Users` after their first SSO login, which is when their account and seat are created. Until then, creating them in SCIM only grants permission to sign in.
+  </Accordion>
+  <Accordion title="Are people who joined before SCIM was enabled included?">
+    Yes. The list and the email filter cover every member of your organization, however they joined.
+  </Accordion>
+  <Accordion title="Why does a deprovisioned user still come back from an email lookup?">
+    An email lookup returns a placeholder for any address without an account, and placeholders show `active: true`. The unfiltered list is the accurate view: a deprovisioned user is no longer in it.
+  </Accordion>
+  <Accordion title="Can we deprovision an organization owner through SCIM?">
+    No. A deactivate or delete request for an owner is accepted, but the owner keeps their account. To remove an owner, transfer ownership to another member first.
+  </Accordion>
+  <Accordion title="Do you support SCIM groups?">
+    No. Group requests are accepted so that provider connection tests pass, but Superwhisper does not store groups or use them for access.
+  </Accordion>
+</AccordionGroup>
+
 ## Email as username requirement
 
 Your identity provider **must use email as the unique identifier (userName)** for all SCIM API calls. This is required for Superwhisper to correctly match and manage user identities across your organization.
