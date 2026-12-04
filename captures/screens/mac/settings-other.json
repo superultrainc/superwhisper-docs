@@ -1,0 +1,17 @@
+{
+  "blurs": [
+    {
+      "rect": [
+        915,
+        1078,
+        680,
+        116
+      ],
+      "radius": 10,
+      "strength": 14
+    }
+  ],
+  "frame": {
+    "backdrop": false
+  }
+}

@@ -34,11 +34,22 @@ JSON.stringify(l.filter(w=>/superwhisper/i.test(w.kCGWindowOwnerName)&&w.kCGWind
 """
 
 
+def running_app_plist() -> Path | None:
+    """Info.plist of the running Superwhisper, so an Xcode debug build wins over /Applications."""
+    out = subprocess.run(["ps", "-axo", "comm"], capture_output=True, text=True).stdout
+    for line in out.splitlines():
+        if line.endswith("superwhisper.app/Contents/MacOS/superwhisper"):
+            return Path(line).parent.parent / "Info.plist"
+    return None
+
+
 def app_version() -> str:
-    out = subprocess.run(["defaults", "read", str(APP.with_suffix("")), "CFBundleShortVersionString"],
+    plist = running_app_plist() or APP
+    # plutil reads the file; `defaults read` can return a cached copy after a rebuild
+    out = subprocess.run(["plutil", "-extract", "CFBundleShortVersionString", "raw", str(plist)],
                          capture_output=True, text=True)
     if out.returncode:
-        sys.exit("superwhisper.app not found in /Applications")
+        sys.exit(f"cannot read the app version from {plist}")
     return out.stdout.strip()
 
 

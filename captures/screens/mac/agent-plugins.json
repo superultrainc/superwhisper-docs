@@ -1,1 +1,5 @@
-{"dim": 0.5, "highlights": [{"rect": [505, 515, 1060, 320], "radius": 18}]}
+{
+  "frame": {
+    "backdrop": false
+  }
+}

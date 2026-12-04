@@ -1,33 +1,30 @@
 ---
 title: "Customizing Built-In Modes"
-description: "Copy a built-in mode's AI instructions into a Custom mode. Then adjust them to fit your workflow."
+description: "Copy a preset's AI instructions into a Custom mode. Then adjust them to fit your workflow."
 ---
 
-<Note>This guide covers a more advanced workflow that requires basic understanding of AI prompting and Superwhisper's features. If you're new to Superwhisper, start with the built-in modes first.</Note>
+<Note>This guide covers a more advanced workflow that requires basic understanding of AI prompting and Superwhisper's features. If you're new to Superwhisper, start with the presets first.</Note>
 
 ## Overview
-To customize a built-in mode, copy its AI instructions into a new [Custom Mode](/modes/custom) and adjust them there. Your customized version won't receive updates when the original mode improves, but you get a tailored mode without starting from scratch.
+To customize a preset, copy its AI instructions into a [Custom mode](/modes/custom) and adjust them there. Your customized version won't receive updates when the original preset improves, but you get a tailored mode without starting from scratch.
 
 ## Step by step
 <Steps>
 <Step title="Create a Test Recording">
-1. Create a new mode using the built-in mode you want to customize
+1. On **Dictate**, create a mode with the preset you want to customize, or open an existing one
 2. Make a quick test recording (a simple "This is a test" works fine)
 3. Let it process through AI
 </Step>
 
 <Step title="Access the Original Instructions">
-1. Open History: on **Home**, click **See all** under **Recent recordings**
-2. Open your test recording
-3. Click the **info** icon (**Show info**). The prompt shows in the details; click **Show more** to see all of it
-4. Select and copy all text
-5. Paste into a text editor for better visibility
+1. Go to **Home**. Your recordings are listed under **Dictations**
+2. Open your test recording. Its details open in a sidebar
+3. In the **Prompt** card, click the copy button. The card shows the prompt's length, not its text
+4. Paste it into a text editor to read it
 
-<img
-style={{ borderRadius: '0.5rem' }}
-src="/images/screens/mac/history-detail.png"
-alt="Superwhisper history tab interface accessing prompt"
-/>
+<Frame>
+  <img src="/images/screens/mac/history-detail.png" alt="A recording's detail sidebar on Home showing model timings, Report issue, and Open file location" />
+</Frame>
 
 </Step>
 
@@ -38,11 +35,11 @@ alt="Superwhisper history tab interface accessing prompt"
 </Step>
 
 <Step title="Create Your Custom Version">
-1. Create a new Custom Mode
+1. Create a new mode with the **Custom** preset
 2. Paste the copied instructions
 3. Add any examples from the original mode
 4. Make your desired adjustments
 </Step>
 </Steps>
 
-<Tip>For everything you can add to a Custom Mode, from context awareness to system audio capture, see [Custom Mode](/modes/custom).</Tip>
+<Tip>For everything you can add to a Custom Mode, from context awareness to system audio capture, see [Custom mode](/modes/custom).</Tip>

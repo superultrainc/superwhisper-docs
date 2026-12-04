@@ -3,15 +3,15 @@ title: "Creating a Custom Mode"
 description: "Custom Mode runs your own AI instructions on your dictation. Add context awareness to build specialized workflows."
 ---
 
-<img
-style={{ borderRadius: '0.5rem' }}
-src="/images/screens/mac/modes-editor-custom.png"
-alt="Superwhisper Custom Mode"
-/>
+The Custom preset runs your own AI instructions on every dictation. Pick **Custom** in the **Preset** row of the mode editor, or choose it on the **New Mode** screen. See [Built-in modes](/modes/built-in#pick-a-preset).
+
+<Frame>
+  <img src="/images/screens/mac/modes-editor-custom.png" alt="The editor for a Custom mode with Custom instructions filled in, the Context checkboxes for Application, Copied text, and Selected text, and the Language, Voice Model, Language Model, Activate for apps, and Keyboard shortcut rows" />
+</Frame>
 
 ## Key features
 
-Custom Mode gives you:
+A Custom mode gives you:
 
 - Full control over the AI processing instructions
 - Context awareness
@@ -20,24 +20,20 @@ Custom Mode gives you:
 ---
 ## Additional settings
 ### Custom instructions
-The mode editor has a **Custom instructions** field. Describe the transformation you want in natural language; the AI applies it to every dictation in this mode.
+The editor has a **Custom instructions** field. Describe the transformation you want in natural language. The AI applies it to every dictation in this mode.
 
-<Note>Instructions are empty by default. If left blank, the AI doesn't know what task to perform and may give unexpected results.</Note>
+A new Custom mode starts with a basic cleanup prompt: fix grammar, spelling, and punctuation, remove filler words, and break long text into paragraphs. Replace it with your own instructions.
+
+<Note>If you clear the field, the AI doesn't know what task to perform and may give unexpected results.</Note>
 
 ### Context awareness
 The **Context** row in the editor has three checkboxes:
 
-<img
-style={{ borderRadius: '0.5rem' }}
-src="/images/screens/mac/modes-editor-custom-context.png"
-alt="Superwhisper Custom Mode editor with the Selected text context enabled"
-/>
+- **Application**: details about the active app and what is on screen. The app is read offline, and no screenshot is taken
+- **Copied text**: text you copied in the 3 seconds before recording
+- **Selected text**: text you highlighted when you started recording
 
-- Application
-- Copied text
-- Selected text
-
-<Note>Context awareness checkboxes need a Pro license. They work identically to [Super Mode context awareness features](/modes/built-in#context-awareness).</Note>
+<Note>Context awareness checkboxes need a Pro license. They work identically to [Super context awareness](/modes/built-in#context-awareness).</Note>
 
 ---
 ## Prompting tips
@@ -150,12 +146,13 @@ For complex, multi-step instructions, structuring your prompt with XML tags can 
 - **AI Output**: the response you expect
 
 **How to set:**
+- Examples show under **Custom instructions** when a mode already has them, for example a mode made in an earlier version
 - Fill in both the **Spoken input** and **AI Output** fields
-- Click **Add example** to add another pair
+- Click **Add example** to add another pair. A mode without examples has no **Add example** button
 
 <Note>Adding 2-3 examples significantly improves AI's understanding of your needs and leads to more accurate responses.</Note>
 </Accordion>
 </AccordionGroup>
 
 ---
-<Tip>Unlike other modes, Custom Mode isn't limited to text formatting. Combine context awareness with your instructions to build specialized workflows.</Tip>
+<Tip>Unlike other presets, Custom isn't limited to text formatting. Combine context awareness with your instructions to build specialized workflows.</Tip>

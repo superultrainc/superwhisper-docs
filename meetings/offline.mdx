@@ -7,14 +7,24 @@ With a local voice model and a local language model, the audio, transcript, and 
 
 ## Set up local meetings
 
-1. In the **Meetings** tab, click the gear
-2. Set **Voice** to **Cohere Transcribe**, or **Parakeet** for speed over accuracy
-3. Set **LLM** to **Tiny Aya 3B** or **Qwen 3.5 2B**
-4. Wait for the models to download
+1. In the **Meetings** tab, click the panel icon at the top right to open **Meeting settings**
+2. Under **Models**, set **Processing** to **Offline**
+3. Wait for the models to download
+
+**Offline** picks Cohere Transcribe for the voice and Tiny Aya 3B for the summary. On an Intel Mac, it picks the Medium voice model instead, because Cohere Transcribe needs Apple silicon.
+
+The screenshot shows **Processing** set to **Cloud**. Click **Offline** next to it to switch.
 
 <Frame>
-  <img src="/images/screens/mac/meeting-settings.png" alt="Meeting settings with Cohere Transcribe and Tiny Aya 3B selected, and the Notifications group" />
+  <img src="/images/screens/mac/meeting-settings.png" alt="Meeting settings with the Processing switch on Cloud. Click Offline next to it to keep meetings on your Mac" />
 </Frame>
+
+To pick other models, open **Custom models** under the switch:
+
+1. Set **Voice** to **Cohere Transcribe**, or **Parakeet** for speed over accuracy
+2. Set **LLM** to **Tiny Aya 3B** or **Qwen 3.5 2B**
+
+The **Processing** switch then shows **Custom models, set below**. If your organization turns off cloud models, Meetings uses local models only.
 
 | Model | Role | Size | Best for |
 | --- | --- | --- | --- |
