@@ -1,6 +1,6 @@
 ---
 title: "Switching Modes"
-description: "Switch modes with a keyboard shortcut, the menu bar, auto-activation rules, or deep links. Pick the method that fits your workflow."
+description: "Switch modes with a per-mode shortcut, the Change mode shortcut, the menu bar, auto-activation rules, or deep links. Pick the method that fits your workflow."
 ---
 
 <img
@@ -10,14 +10,22 @@ alt="Recording window showing list of modes"
 />
 
 ## Overview
-There are four ways to switch modes. Pick the one that fits how you work: a shortcut for switching mid-dictation, the menu bar for occasional changes, auto-activation for hands-off switching per app, and deep links for automation tools.
+There are five ways to switch modes. Pick the one that fits how you work: a shortcut on a mode to jump straight into it, the **Change mode** shortcut for switching mid-dictation, the menu bar for occasional changes, auto-activation for hands-off switching per app, and deep links for automation tools.
 
 ---
-## Keyboard shortcut
-A quick way to switch modes just before dictating, while the recording window is open.
+## Shortcut for one mode
+Give a mode its own shortcut to jump straight to it and start recording, without opening settings.
+
+1. Click **Dictate** in the sidebar and open the mode
+2. In the **Keyboard shortcut** row ("Start a recording in this mode"), click **Record shortcut**
+3. Press the keys you want
+
+---
+## Change mode shortcut
+A quick way to switch modes just before dictating, while the recording window is open. Set the shortcut in **Settings > Shortcuts**. See [Essential settings](/get-started/essential-settings).
 
 1. Trigger dictation to open the recording window
-2. Press your configured "Change Mode" keyboard shortcut
+2. Press your **Change mode** keyboard shortcut
 3. Hold the modifier key(s) and tap the other key repeatedly to cycle through modes
 4. Release when you reach your desired mode
 
@@ -35,7 +43,7 @@ The mode item shows only when you have more than one mode.
 
 ---
 ## Auto-activation rules
-Superwhisper can switch modes automatically based on your active apps and websites. Set up rules in each mode's settings. Learn more in [auto-activation rules](/modes/modes#auto-activation-rules).
+Superwhisper can switch modes automatically based on your active apps and websites. Open a mode on **Dictate** and use **Activate for apps** to add apps and sites. Learn more in [auto-activation rules](/modes/modes#auto-activation-rules).
 
 
 ---
@@ -53,8 +61,8 @@ superwhisper://history
 - `record` toggles recording: it starts if idle and stops if recording.
 - `record/start` starts recording only if none is active.
 - `record/stop` stops recording only if one is active.
-- `settings` opens the Superwhisper settings window.
-- `history` opens History. Available in 3.2.2 and later.
+- `settings` opens the Superwhisper window.
+- `history` opens **Home** at your **Dictations** list. Available in 3.2.2 and later.
 
 **To find a mode's key:**
 1. Open `~/superwhisper/modes` (or `~/Documents/superwhisper/modes` on older installs)

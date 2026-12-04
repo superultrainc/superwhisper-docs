@@ -1,57 +1,81 @@
 ---
 title: "History"
-description: "Review, search, and reprocess past dictations in History. Find where recordings are stored and how to delete or report them."
+description: "Review, search, and reprocess past dictations from the Dictations list on Home. Find where recordings are stored and how to delete or report them."
 ---
 
-Superwhisper saves every dictation as you speak: the audio, the transcription, and the AI result. Use History to review past dictations, retry failed ones, and diagnose unexpected results.
+Superwhisper saves every dictation as you speak: the audio, the transcription, and the AI result. Use the Dictations list on Home to review past dictations, retry failed ones, and diagnose unexpected results.
 
 <Note>
-History holds dictations only. [Meetings](/meetings/overview) live in the **Meetings** tab.
+Dictations only. [Meetings](/meetings/overview) live in the **Meetings** tab.
 </Note>
 
-<img
-  style={{ borderRadius: '0.5rem' }}
-  src="/images/screens/mac/history-list.png"
-  alt="Superwhisper History panel"
-/>
+## Where history lives
 
-## Open History
-
-Open History from any of three places:
-
-- **Home** in settings: the **Recent recordings** list shows your last five dictations. Click **See all** to open the full History
-- The **menu bar icon → History...**
-- Right-click the **mini recording window** and choose **Open History...**
-
-Click **Back to Home** at the top left to leave History.
+Your past dictations are on **Home**, in the **Dictations** list under the shortcut, microphone, and stats card. The list groups recordings by day: **Today**, **Yesterday**, and older days. Each row shows the text, the app you dictated into, and when.
 
 <Frame>
-  <img src="/images/screens/mac/home.png" alt="The Home page with the stats card, Recent recordings, and the See all button" />
+  <img src="/images/screens/mac/home.png" alt="The Home screen with the Shortcut, Microphone, and Stats card, the Pro trial bar, and the Dictations list grouped by day" />
 </Frame>
+
+You can also open the list from:
+
+- The **menu bar icon**, then **History...**
+- A right-click on the **mini recording window**, then **Open History...**
+
+Scroll the list up and the top bar turns into the history bar, with the **Search history** field and the **Import from another app** button. Click **Back to Home** to return.
+
+## Open a dictation
+
+Click a row to expand it. The row shows a player with a waveform and a row of actions.
+
+<Frame>
+  <img src="/images/screens/mac/history-list.png" alt="An expanded dictation row with a player and the delete, process again, report issue, info, and copy icons" />
+</Frame>
+
+- Use the **Formatted**, **Raw**, and **Segmented** (or **Speakers**) switch to see the AI result, the transcript before AI formatting, or the transcript by segment. **Formatted** shows only when the mode used an AI model.
+- **Copy** copies the text.
+- **Delete** removes the recording.
+- **Process again** runs the recording through another mode.
+- **Report issue** opens the [report form](/common-issues/report-an-issue).
+- **Recording info** (the **i** icon) opens the details sidebar.
 
 ## Search recordings
 
-The **Search history** field at the top of History filters your past dictations.
+Use the search field in the top bar. On Home it reads **Search dictations**. In the full history list it reads **Search history**.
 
-<Note>Search filters the original dictation only, not AI-processed results.</Note>
+## Process again
 
-## Reprocess a dictation
+Retry a failed transcription, or run an old dictation through a different mode without re-recording:
 
-Retry a failed transcription or run an old dictation through a different mode without re-recording:
+<Steps>
+  <Step title="Expand the dictation">
+    Click its row on Home.
+  </Step>
+  <Step title="Click Process again">
+    Click the icon with the circular arrow.
+  </Step>
+  <Step title="Pick a mode">
+    Choose a mode from the list.
+  </Step>
+</Steps>
 
-1. Open the dictation in **History**
-2. Click the **reprocess** icon below the recording
-3. Pick the mode to process it with
+<Frame>
+  <img src="/images/screens/mac/history-process-again.png" alt="The Process again mode picker open over a dictation row, listing Default, Mail, Message, Note, Code prompt, and Custom" />
+</Frame>
 
-<img
-  style={{ borderRadius: '0.5rem' }}
-  src="/images/screens/mac/history-process-again.png"
-  alt="Reprocessing a dictation in Superwhisper History with the mode picker open"
-/>
+## Recording details
+
+Click the **i** icon on a row to open the details sidebar. It shows the date, the mode, and how long each stage took: **Voice** for the transcription and **Language** for the AI step. It also shows the total processing time and how many times faster than real time it ran.
+
+<Frame>
+  <img src="/images/screens/mac/history-detail.png" alt="The recording details sidebar with the Voice and Language timings, the total processing time, and the Report issue and Open file location buttons" />
+</Frame>
+
+**Report issue** and **Open file location** sit at the bottom. **Open file location** reveals the recording's folder in Finder.
 
 ## Dictation stats
 
-The **Home** tab in settings shows **Average speed** (words per minute), **Words**, **Apps used**, and time saved, for **This week** or **All time**. Meetings don't count. On iOS, open the app's Settings, where you can also reset your stats. On a Mac, the [CLI](/get-started/cli) also prints them with `superwhisper stats`.
+The **Stats** tile on **Home** shows your words and speaking speed in words per minute. Click it to open **Stats**, where you can share your numbers on X or take a typing speed test. Meetings don't count. On iOS, open the app's Settings, where you can also reset your stats. On a Mac, the [CLI](/get-started/cli) also prints them with `superwhisper stats`.
 
 <img
   style={{ borderRadius: '0.5rem', display: 'block', margin: '0 auto' }} width="50%"
@@ -67,7 +91,7 @@ Importing is available on macOS.
 
 If you used Wispr Flow, Aqua Voice, Typeless, or Willow Voice, you can bring your past dictations into Superwhisper.
 
-1. Open History and click the **Import from another app** icon at the top
+1. Scroll the Dictations list up and click the **Import from another app** icon in the top bar
 2. In **Import dictations**, tick the apps you want. Superwhisper lists the ones it finds on your Mac. If an app is missing, click **Find apps** to check again
 3. Click **Import**. The button shows how many new dictations it found. Wait for the count to finish
 
@@ -79,23 +103,17 @@ When Superwhisper finds one of these apps with new dictations, a card in the sid
 
 Report a problem directly from the recording it happened in:
 
-1. Turn on **Error logging** in **Settings → Configuration**
-2. Open the recording in History and click the **info** icon to show its details
-3. Click **Report issue** in the details sidebar
-
-<img
-  style={{ borderRadius: '0.5rem' }}
-  src="/images/screens/mac/history-detail.png"
-  alt="Recording details sidebar in Superwhisper History with the Report issue button"
-/>
+1. Turn on **Error logging** in **Settings → Application**
+2. Expand the dictation on Home
+3. Click the **Report issue** icon, or open **Recording info** and click **Report issue**
 
 For the full walkthrough on every platform, including the logs and dictation options, see [Report a problem or send a dictation to support](/common-issues/report-an-issue).
 
 To report by email instead, send [support@superwhisper.com](mailto:support@superwhisper.com):
 
 - What happened, and the steps to reproduce it
-- Screenshots of your Configuration pane and the mode's settings (including the prompt, for custom modes)
-- The recording folder: open the test recording in History, click the **info** icon, then **Open file location** to reveal it in Finder, compress the folder, and attach it
+- Screenshots of your Application settings pane and the mode's settings (including the prompt, for custom modes)
+- The recording folder: expand the test recording on Home, click the **i** icon, then **Open file location** to reveal it in Finder, compress the folder, and attach it
 
 You can also ask in [Discord](https://discord.gg/tF98XvJNvB), but email reaches the team fastest.
 
@@ -111,14 +129,14 @@ You can also ask in [Discord](https://discord.gg/tF98XvJNvB), but email reaches 
 
 You can delete recordings by hand or let Superwhisper delete them on a schedule.
 
-- **In History**: right-click a recording and choose **Delete**. To delete several, select them (hold Shift) and click **Delete** in the selection bar, or **Select all** first
-- **In Finder**: open a dictation's **info**, click **Open file location** to open the recordings folder, then delete files directly
+- **On Home**: expand a recording and click the trash icon, or right-click it and choose **Delete**. To delete several, right-click and choose **Select Multiple**, tick the rows, and click **Delete** in the selection bar. Click **Select all** first to pick every recording
+- **In Finder**: open a dictation's **Recording info**, click **Open file location** to open the recordings folder, then delete files directly
 
 ### Delete recordings automatically
 
 Use **Keep recordings for** to set how long Superwhisper keeps recording files on disk. On Mac 3.1.0 and later it deletes older dictations only. [Meetings](/meetings/record#find-past-meetings) are kept until you delete them.
 
-1. Open **Settings → Configuration**
+1. Open **Settings → Application**
 2. Set **Keep recordings for** to **Forever**, **1 day**, **1 week**, **2 weeks**, **1 month**, **6 months**, or **1 year**
 
 The default is **Forever**. The same option is in the Windows preferences. If you choose a shorter period, Superwhisper warns you before it deletes existing recordings.

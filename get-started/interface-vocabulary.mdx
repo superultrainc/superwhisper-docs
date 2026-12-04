@@ -3,15 +3,13 @@ title: "Vocabulary"
 description: "Improve transcription accuracy with custom vocabulary. Add automatic text replacements for specialized terms and corrections."
 ---
 
-<img
-  style={{ borderRadius: '0.5rem' }}
-  src="/images/screens/mac/vocabulary.png"
-  alt="Superwhisper Vocabulary"
-/>
+<Frame>
+  <img src="/images/screens/mac/vocabulary.png" alt="The Vocabulary page with the New word or replacement field and one list of words and replacements, such as by the way to BTW" />
+</Frame>
 
 ## Overview
 
-Vocabulary has two tools for improving your results: vocabulary words, which help the transcription model recognize terms, and replacements, which correct text consistently after transcription.
+Open **Vocabulary** in the sidebar. It has two tools for improving your results: vocabulary words, which help the transcription model recognize terms, and replacements, which correct text consistently after transcription.
 
 ---
 
@@ -100,11 +98,11 @@ Replacements run after transcription, so they apply consistently regardless of w
 
 ## Managing the list
 
-Vocabulary words and replacements share one list in **Settings → Vocabulary**. Type in the **New word or replacement** field at the top, then:
+Vocabulary words and replacements share one list. Words show alone. Replacements show with an arrow, as in **by the way → BTW**. Type in the **New word or replacement** field at the top, then:
 
 - **Add a word**: press **Return** (**Add word**)
 - **Add a replacement**: press **⌘ Return** (**Replace with...**) to open a second field. Type the text it should become, then press **⌘ Return** again (**Add replacement**)
 
-To remove an item, click the **×** next to it. To add many words at once, click **Import** at the top of the page. In **Import vocabulary**, drop a single `.csv` file under **From a CSV file** (the sheet links an example file). Or bring your words and replacements from Wispr Flow, Aqua Voice, Typeless, or Willow Voice under **From other apps**. Superwhisper adds only the ones it doesn't have yet, and reads everything on your Mac.
+To remove an item, hover over it and click the **×**. To add many words at once, click the import icon at the top right of the page. In **Import vocabulary**, drop a single `.csv` file under **From a CSV file** (the sheet links an example file). Or bring your words and replacements from Wispr Flow, Aqua Voice, Typeless, or Willow Voice under **From other apps**. Superwhisper adds only the ones it doesn't have yet, and reads everything on your Mac.
 
 You can also manage both from the terminal with the [Superwhisper CLI](/get-started/cli): `superwhisper vocab` for vocabulary and `superwhisper snippets` for replacements.

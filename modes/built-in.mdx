@@ -1,25 +1,39 @@
 ---
 title: "Built-in Modes"
-description: "See what each built-in mode does: Message, Super, Mail, Note, Voice to Text, and Meeting on Windows. Pick the right preset for your task."
+description: "See what each preset does: Message, Voice to text, Mail, Note, Super, and Custom. Pick the right preset for your task."
 ---
 
-Superwhisper ships with ready-made modes, each tuned for one task. Create one with the **Create mode** button (the sparkle icon at the top of the **Transcribe** page, called **Modes** on Windows) and pick its **Preset**. **Message** is the recommended preset. This page covers the built-in presets; [Custom](/modes/custom) has its own pages.
+A **preset** is the starting point for a mode. Each preset is tuned for one task. Your modes live on the **Dictate** page. The **Preset** row at the top of each mode's editor shows which preset the mode uses.
 
-<img
-style={{ borderRadius: '0.5rem' }}
-src="/images/screens/mac/modes-preset-picker.png"
-alt="The New Mode screen with the preset menu open, listing Message, Voice to Text, Mail, Note, Super, and Custom"
-/>
+## Pick a preset
+
+<Steps>
+<Step title="Create a mode">
+Click **Dictate** in the sidebar, then click the sparkle button at the top right (**Create mode**). The **New Mode** screen opens.
+</Step>
+<Step title="Choose a preset">
+Open the **Preset** menu. It lists Message (marked **Recommended**), Voice to text, Mail, Note, Super, and Custom. Hover a preset to read a short description. The mode is created when you pick one.
+</Step>
+<Step title="Adjust the mode">
+The mode editor opens. Set its [tone, language, models, apps, and shortcut](/modes/modes#the-mode-editor).
+</Step>
+</Steps>
+
+<Frame>
+  <img src="/images/screens/mac/modes-preset-picker.png" alt="The New Mode screen with the Preset menu open, listing Message (Recommended), Voice to text, Mail, Note, Super, and Custom, with a description of Message beside it" />
+</Frame>
+
+To change an existing mode, open its editor and pick another preset in the **Preset** row. If the mode still has a default name such as "Message", it takes the new preset's name. A preset sets how the mode processes your text. It doesn't lock your other settings. You can still change the voice model, language model, and tone.
+
+<Note>Older versions had separate built-in modes. In the current app, Message, Mail, Note, Super, and Voice to text are presets you pick for a mode that you can duplicate or delete. A new install starts with one mode, **Default**, which uses the Message preset.</Note>
 
 ## Message
 
-<img
-style={{ borderRadius: '0.5rem' }}
-src="/images/screens/mac/modes-editor-cloud.png"
-alt="Superwhisper's Interface for Message Mode"
-/>
+<Frame>
+  <img src="/images/screens/mac/modes-editor-cloud.png" alt="The editor for a Message mode with Tone set toward Casual, Polish set to Standard, S1-Voice as the voice model, and S1-Language as the language model" />
+</Frame>
 
-Message Mode applies AI processing to your dictation. It:
+The Message preset applies AI processing to your dictation. It:
 
 - Removes speech artifacts and filler words
 - Fixes grammar and punctuation
@@ -27,11 +41,11 @@ Message Mode applies AI processing to your dictation. It:
 - Keeps your natural conversation flow
 - Follows spoken formatting commands: say "new line" or "new paragraph", or wrap words in "quote … end quote" (Mac 3.3.0 and later)
 
-<Check>Unlike the transcription-only [Voice to Text](#voice-to-text) mode, Message Mode refines your speech while preserving your tone and communication style.</Check>
+<Check>Unlike the transcription-only [Voice to text](#voice-to-text) mode, Message refines your speech while preserving your tone and communication style.</Check>
 
 ## Super
 
-Super Mode adapts your dictation to what's on screen. It:
+The Super preset adapts your dictation to what's on screen. It:
 
 - Adapts messages to match the active application
 - Corrects spelling based on app-specific terms, names, and vocabulary
@@ -40,7 +54,7 @@ Super Mode adapts your dictation to what's on screen. It:
 
 ### Context awareness
 
-Super Mode uses accessibility APIs to gather three types of context:
+Super uses accessibility APIs to gather three types of context:
 
 <AccordionGroup>
 <Accordion title="1. Application Context">
@@ -77,7 +91,7 @@ Super Mode lets you dictate commands on selected text. Use commands for text tra
    </Card>
 </CardGroup>
 
-<Tip>Commands are optional. Dictate naturally and Super Mode adapts to your active app, with no text selection or copying needed.</Tip>
+<Tip>Commands are optional. Dictate naturally and The Super preset adapts to your active app, with no text selection or copying needed.</Tip>
 
 ### Super Mode troubleshooting
 
@@ -90,7 +104,7 @@ If Super Mode gives unexpected results, check these common causes:
 </Accordion>
 
 <Accordion title="AI Models">
-S1-mini can't run Super Mode: it works only in Message and Mail modes. Since Super Mode handles multiple types of context and more complex instructions, it may require advanced language understanding, such as that provided by Claude or GPT models. Using less capable or local models can lead to unexpected results, especially for tasks involving nuanced formatting or contextual adaptation.
+S1-mini can't run Super: it works only in Message and Mail modes. Since Super Mode handles multiple types of context and more complex instructions, it may require advanced language understanding, such as that provided by Claude or GPT models. Using less capable or local models can lead to unexpected results, especially for tasks involving nuanced formatting or contextual adaptation.
 </Accordion>
 
 <Accordion title="Permissions and Timing">
@@ -101,7 +115,7 @@ S1-mini can't run Super Mode: it works only in Message and Mail modes. Since Sup
 </Accordion>
 
 <Accordion title="Verify Processing">
-Open the dictation in History to review everything that was sent to the AI. This helps you pinpoint whether issues come from context capture, voice, or AI processing.
+Open the dictation on **Home** to review everything that was sent to the AI. This helps you pinpoint whether issues come from context capture, voice, or AI processing.
 </Accordion>
 </AccordionGroup>
 
@@ -109,17 +123,17 @@ Open the dictation in History to review everything that was sent to the AI. This
 
 ## Mail
 
-Mail Mode formats your dictation into a professional email structure. It:
+The Mail preset formats your dictation into a professional email structure. It:
 
 - Adds proper salutations, paragraphing, and a sign-off
 - Keeps your natural tone and style
 - Fixes grammar and punctuation
 
-Mail Mode has a **Tone** slider from Casual to Formal, like Message and Note modes.
+Mail has a **Tone** slider from Casual to Formal, like Message and Note.
 
 ## Note
 
-Note Mode structures your dictation as a note. It:
+The Note preset structures your dictation as a note. It:
 
 - Improves clarity
 - Formats text for readability
@@ -127,7 +141,11 @@ Note Mode structures your dictation as a note. It:
 - Adapts the structure to the topic
 - Creates lists and bullet points from your dictation
 
-<Check>Note Mode works well for lectures, meetings, brainstorming, and quick thought capture.</Check>
+<Check>Note works well for lectures, meetings, brainstorming, and quick thought capture.</Check>
+
+## Custom
+
+Custom runs your own AI instructions on your dictation, with optional context. See [Creating a custom mode](/modes/custom).
 
 ## Meeting
 
@@ -139,21 +157,15 @@ On Windows, Meeting Mode is still a preset. It structures your dictation into me
 - Highlights key decisions
 - Preserves important context while removing redundant content
 
-To record the other side of a call, turn on **Record from system audio** in the mode's [advanced settings](/modes/modes#advanced-settings). **Identify Speakers** labels speakers in History's **Speakers** view, but the AI summary doesn't use the labels.
+To record the other side of a call, turn on **Record from system audio** in the mode's [advanced settings](/modes/modes#advanced-settings). **Identify Speakers** labels speakers in the recording's **Speakers** view on **Home**, but the AI summary doesn't use the labels.
 
 <Card title="Meetings" icon="users" href="/meetings/overview">
 Record, transcribe, and summarize meetings with no bot in the call.
 </Card>
 
-## Voice to Text
+## Voice to text
 
-<img
-style={{ borderRadius: '0.5rem' }}
-src="/images/screens/mac/modes-editor-voice.png"
-alt="Superwhisper's interface for the Voice to Text mode"
-/>
-
-Voice to Text is transcription only, with no AI processing, so results arrive quickly. The voice model does all the work; match it to your use case:
+Voice to text is transcription only, with no AI processing, so results arrive quickly. The result still has punctuation and uses your [Vocabulary](/get-started/interface-vocabulary) and replacements. The voice model does all the work; match it to your use case:
 
   <Card title="Quick dictation" icon="bolt" horizontal>
     - **S1-Voice (Cloud)**: lowest word error rate on our benchmarks, in 100+ languages.
