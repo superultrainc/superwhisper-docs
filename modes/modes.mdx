@@ -1,19 +1,58 @@
 ---
 title: "Intro to Modes"
-description: "Modes decide what happens to your dictation. Learn the per-mode settings for language, voice model, AI processing, and auto-activation."
+description: "Modes decide what happens to your dictation. Learn the per-mode settings for preset, tone, language, voice model, auto-activation, and shortcuts."
 ---
 
 A mode pairs a voice model with optional AI processing to shape your dictation for a purpose: plain text, a message, an email, a note, or your own custom workflow. This page covers the settings every mode shares.
 
-<img
-style={{ borderRadius: '0.5rem' }}
-src="/images/screens/mac/modes-list.png"
-alt="Superwhisper's Interface for Modes"
-/>
+## The Dictate page
 
-<Tip>Create several versions of the same mode with different voice models, AI models, or settings. Click any mode's name to rename it.</Tip>
+Click **Dictate** in the sidebar to see your modes. Each row shows the mode's name, the apps it activates for, and its voice and language model. A green dot marks the active mode.
 
+<Frame>
+  <img src="/images/screens/mac/modes-list.png" alt="The Dictate page listing the modes Default, Mail, Message, Note, and Code prompt, with Default marked active" />
+</Frame>
+
+- Click a mode to open its editor.
+- Click the sparkle button at the top right to create a mode. See [Built-in modes](/modes/built-in).
+- Drag a row to reorder your modes.
+- Right-click a mode to **Set Active Mode**, **Duplicate Mode**, or **Delete Mode**.
+
+<Tip>Create several versions of the same mode with different voice models, AI models, or settings. **Duplicate Mode** gives you a copy to change.</Tip>
+
+## The mode editor
+
+Open a mode to see its settings, from top to bottom:
+
+<Frame>
+  <img src="/images/screens/mac/modes-editor-cloud.png" alt="The mode editor for a Message mode showing Preset, Tone, Polish, Language, Voice Model, Language Model, Activate for apps, Keyboard shortcut, and Advanced settings" />
+</Frame>
+
+| Setting | What it does |
+| --- | --- |
+| **Preset** | The kind of mode. Changing it changes how AI processes your text. See [Presets](/modes/built-in). |
+| **Tone** | A slider from Casual to Formal. Shows for Message, Mail, and Note. |
+| **Polish** | **Light**, **Standard**, or **Heavy**. Shows for Message when the Language Model is S1-Language. |
+| **Language** | The language you speak. |
+| **Voice Model** | The model that turns speech into text. |
+| **Language Model** | The model that does AI processing. Voice to text has none. |
+| **Activate for apps** | Switches to this mode in chosen apps and sites. |
+| **Keyboard shortcut** | Starts a recording in this mode. |
+| **Advanced settings** | Audio and paste options. |
+
+---
 ## Per-mode settings
+
+### Tone and Polish
+**Tone** controls the formality of the cleaned transcript. Drag the slider, or click **Casual** or **Formal**. An example sentence shows what each stop does.
+
+**Polish** controls how much the AI may change what you said:
+
+- **Light** keeps your words and fixes punctuation, numbers, and filler.
+- **Standard** also removes what you took back and fixes misheard words.
+- **Heavy** also fixes grammar and phrasing.
+
+<Note>The **Autocapitalize Insert** advanced setting follows your tone. The Casual and Semi-casual stops always turn it off. The Balance stop always turns it on.</Note>
 
 ### Voice processing
 After you dictate, your audio first goes through voice processing for transcription.
@@ -29,37 +68,61 @@ After you dictate, your audio first goes through voice processing for transcript
 </Step>
 
 <Step title="Pick your voice model">
-Every mode has a **Voice Model** dropdown in its editor. Pick a cloud or local model per mode. Browse, download, and remove models in **Settings → Models library**.
+Every mode has a **Voice Model** dropdown in its editor. Pick a cloud or local model per mode. Browse, download, and remove models in **Settings > Models**.
 
-<img
-style={{ borderRadius: '0.5rem' }}
-src="/images/screens/mac/modes-editor-voice-model.png"
-alt="Superwhisper mode editor with the Voice Model dropdown open"
-/>
+<Frame>
+  <img src="/images/screens/mac/modes-editor-voice-model.png" alt="The Voice Model dropdown open with a search field and a Popular list of S1-Voice, Ultra Legacy, Scribe, Nova 3, Nova 2, Nova Medical, and Parakeet" />
+</Frame>
 
+</Step>
+
+<Step title="Turn on Realtime (optional)">
+Some voice models show a lightning switch next to the **Voice Model** dropdown. Turn it on to see text as you speak. It needs a Pro license. See [Realtime toggle missing or grayed out](/common-issues/realtime).
 </Step>
 </Steps>
 
 ---
 ### Auto-activation rules
-Use **Activate for apps** in the mode editor (**Add apps and sites**) to switch to this mode automatically when you dictate in chosen apps and websites.
+Use **Activate for apps** to switch to this mode automatically when you dictate in chosen apps and websites.
+
+<Steps>
+<Step title="Open the picker">
+Click **Add apps and sites**. Once you add apps, the button shows their icons instead.
+</Step>
+<Step title="Add apps or sites">
+Type an app name or a website URL, or pick a category: Mail, Messaging, AI chat, Text editing, Coding, Terminal, Browsers, Social media, or Design.
+</Step>
+</Steps>
+
+<Frame>
+  <img src="/images/screens/mac/modes-activate-apps.png" alt="The Activate for apps panel with a search field for an app name or website URL and a Categories list" />
+</Frame>
+
+---
+### Keyboard shortcut
+Click **Record shortcut** in the **Keyboard shortcut** row to set a shortcut that starts a recording in this mode. You jump straight to the mode, with no need to open settings. See [Switching modes](/modes/switching-modes).
 
 ---
 ### Advanced settings
-Open **Advanced settings** at the bottom of the mode editor to choose how your audio is handled during dictation:
+Open **Advanced settings** at the bottom of the mode editor to choose how your audio and text are handled:
 
 <Frame>
-  <img src="/images/screens/mac/modes-editor-advanced.png" alt="The mode editor's Advanced settings open, with Sound while recording, Record from system audio, and Identify Speakers" />
+  <img src="/images/screens/mac/modes-editor-advanced.png" alt="The mode editor's Advanced settings open, showing Sound while recording, Record from system audio, Identify Speakers, Autocapitalize Insert, Auto paste, and Delete this mode" />
 </Frame>
 
 
 * **Sound while recording**: choose what happens to your music and video while you record. The options are **Keep Playing**, **Pause**, **Mute**, **Lower**, and **Muffle**, or the default you set for all modes. See [Sound while recording](/get-started/essential-settings#sound-while-recording). Superwhisper restores playback when recording ends
 * **Record from system audio** (Pro)
   - Useful for video content, interviews, or live audio coming through your speakers. For calls on a Mac, use [Meetings](/meetings/overview)
-  - When recording system audio, the waveform on the recording window doesn't move. Check [History](/get-started/history) to verify capture
+  - When recording system audio, the waveform on the recording window doesn't move. Check the recording on **Home** to verify capture
 * **Identify Speakers** (Pro)
   - Useful for interviews and recorded files with more than one speaker
-  - Speaker labels appear in the **Speakers** view of the recording in History
+  - For Scribe and Nova models, **Identify Speakers** and **Realtime** can't both be on
+  - Speaker labels appear in the **Speakers** view of the recording on **Home**
+
+* **Autocapitalize Insert**: adjusts the first word of inserted text to match the text around your cursor. Your **Tone** setting can override it
+* **Auto paste**: **Default**, **On**, or **Off**. Pastes the text into the active app when recording stops. **Default** follows the global setting
+* **Delete this mode**: removes the mode. It shows only when you have more than one mode
 
 <Note>Speaker-separated transcripts don't go through AI processing in the same mode. To record a call with speaker labels and a summary on a Mac, use [Meetings](/meetings/overview).</Note>
 
@@ -67,23 +130,21 @@ Open **Advanced settings** at the bottom of the mode editor to choose how your a
 ### AI processing
 After transcription, AI processing shapes your text based on the mode's purpose.
 
-<img
-style={{ borderRadius: '0.5rem' }}
-src="/images/screens/mac/modes-editor-ai-processing.png"
-alt="Superwhisper mode editor with the Language Model dropdown open"
-/>
+<Frame>
+  <img src="/images/screens/mac/modes-editor-ai-processing.png" alt="The Language Model dropdown open in the mode editor" />
+</Frame>
 
 - Pick the AI model in the mode editor's **Language Model** dropdown
 <Note>Select a mode with AI processing to see this option.</Note>
-- Built-in modes support multiple languages automatically
+- Presets support multiple languages automatically
    - Select the correct language in the [voice processing](#voice-processing) settings
    - The AI processes your dictation and responds in your chosen language
-- Message, Mail, and Note modes have a **Tone** slider from Casual to Formal. It controls the formality of the cleaned transcript
-- The context checkboxes (**Application**, **Copied text**, **Selected text**) need a Pro license
+- Message, Mail, and Note modes have a [Tone](#tone-and-polish) slider
+- The Custom preset has context checkboxes (**Application**, **Copied text**, **Selected text**). They need a Pro license
 - AI processing varies by mode
-   - [Voice to Text](/modes/built-in#voice-to-text) has no AI processing
-   - The [built-in modes](/modes/built-in) (Message, Mail, Note, Super) use instructions tuned for their purpose
-   - [Custom Mode](/modes/custom) lets you write your own AI processing instructions
+   - [Voice to text](/modes/built-in#voice-to-text) has no AI processing
+   - The [presets](/modes/built-in) (Message, Mail, Note, Super) use instructions tuned for their purpose
+   - The [Custom preset](/modes/custom) lets you write your own AI processing instructions
    - [Super](/modes/built-in#super) and [Custom](/modes/custom) modes add context awareness
 
 ---
@@ -93,6 +154,6 @@ alt="Superwhisper mode editor with the Language Model dropdown open"
    Jump between modes with keyboard shortcuts, auto-activation rules, and deep links.
    </Card>
    <Card title="Customizing Modes" icon="wand-magic-sparkles" href="/modes/customizing-modes">
-   Copy a built-in mode's instructions into a Custom Mode and adjust them.
+   Copy a preset's instructions into a Custom mode and adjust them.
    </Card>
 </CardGroup>

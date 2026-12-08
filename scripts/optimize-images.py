@@ -17,10 +17,14 @@ Usage:
       # apply annotations from CAPTURE.json if present (or --spec FILE), write
       # it to the destination, then resize and compress it. The bare capture
       # and its spec are also copied to captures/<same path> for re-framing.
+  python3 scripts/optimize-images.py --frame --no-backdrop STILL.png images/screens/mac/<name>.png
+      # for a still that already shows the desktop around the window
+      # (scripts/watch-shots.py): no gradient, padding or shadow; annotations
+      # still apply. Recorded as "backdrop": false in the kept spec.
 
 Annotation spec (JSON; all keys optional; rect = [x, y, w, h] in capture pixels):
   {
-    "frame": {"padding": 0.07, "corner_radius": 24, "shadow": true},
+    "frame": {"padding": 0.07, "corner_radius": 24, "shadow": true, "backdrop": true},
     "dim": 0.5,                                        # default 0.5 when highlights exist, else 0
     "highlights": [{"rect": [x, y, w, h], "radius": 16, "ring": true}],
     "badges": [{"n": 1, "x": 100, "y": 200}],
@@ -205,6 +209,11 @@ def frame(src: Path, dst: Path, spec: dict | None = None) -> None:
     platform = dst.parent.name
     with Image.open(src) as im:
         cap = ImageOps.exif_transpose(im).convert("RGBA")
+    if fr.get("backdrop", True) is False:  # desktop still: the capture is the whole image
+        annotate(cap, spec, 0, 0)
+        dst.parent.mkdir(parents=True, exist_ok=True)
+        cap.convert("RGB").save(dst, "PNG")
+        return
     ww, wh = cap.size
     pad = fr.get("padding", FRAME_PADDING.get(platform, 0.07))
     pad = round(pad * max(ww, wh)) if pad <= 1 else int(pad)
@@ -335,8 +344,9 @@ def annotate(canvas, spec: dict, ox: int, oy: int) -> None:
         _overlay(canvas, draw_badges)
 
 
-def keep_capture(src: Path, dst: Path, spec_path: Path | None) -> None:
-    """Copy the bare capture (and its spec) to captures/, mirroring the destination's path under images/."""
+def keep_capture(src: Path, dst: Path, spec_path: Path | None, spec: dict | None = None) -> None:
+    """Copy the bare capture (and its spec) to captures/, mirroring the destination's path under images/.
+    A `spec` dict, when given, is written as the kept spec instead of copying the spec file."""
     dst = dst.resolve()
     if not dst.is_relative_to(IMAGE_DIR):
         return
@@ -347,7 +357,10 @@ def keep_capture(src: Path, dst: Path, spec_path: Path | None) -> None:
         print(f"capture    kept as {raw.relative_to(ROOT)}")
     spec_src = spec_path or src.with_suffix(".json")
     spec_dst = raw.with_suffix(".json")
-    if spec_src.is_file() and spec_src.resolve() != spec_dst:
+    if spec is not None:
+        spec_dst.write_text(json.dumps(spec, indent=2) + "\n")
+        print(f"spec       kept as {spec_dst.relative_to(ROOT)}")
+    elif spec_src.is_file() and spec_src.resolve() != spec_dst:
         shutil.copyfile(spec_src, spec_dst)
         print(f"spec       kept as {spec_dst.relative_to(ROOT)}")
 
@@ -390,7 +403,11 @@ def main() -> int:
     ap.add_argument("--frame", action="store_true",
                     help="paths are CAPTURE DEST: frame CAPTURE onto the backdrop at DEST, then optimise DEST")
     ap.add_argument("--spec", type=Path, help="annotation spec JSON for --frame (default: CAPTURE.json beside the capture)")
+    ap.add_argument("--no-backdrop", action="store_true",
+                    help="with --frame: the capture already shows the desktop; skip the gradient, padding and shadow")
     ns = ap.parse_args()
+    if ns.no_backdrop and not ns.frame:
+        ap.error("--no-backdrop needs --frame")
 
     need("pngquant")
     need("oxipng")
@@ -405,8 +422,11 @@ def main() -> int:
             ap.error("DEST must be a .png")
         if ns.spec and not ns.spec.is_file():
             ap.error(f"spec not found: {ns.spec}")
-        frame(src, dst, load_spec(src, ns.spec))
-        keep_capture(src, dst, ns.spec)
+        spec = load_spec(src, ns.spec)
+        if ns.no_backdrop:
+            spec.setdefault("frame", {})["backdrop"] = False
+        frame(src, dst, spec)
+        keep_capture(src, dst, ns.spec, spec if ns.no_backdrop else None)
         ns.paths = [str(dst)]
 
     files = collect(ns.paths)

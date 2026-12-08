@@ -32,6 +32,9 @@ and narrow, which is why the height limit is separate.
    ```
    python3 scripts/optimize-images.py --frame ~/Desktop/capture.png images/screens/mac/new-screen.png
    ```
+   For a **desktop still** (a Mac app screen, see "Where screenshots come from"),
+   add `--no-backdrop`. It keeps the real desktop, applies the spec, and records
+   `"backdrop": false` in the kept spec so a re-render matches.
    For an image that is already framed or needs no backdrop (diagrams, banners),
    copy it into place and optimise it:
    ```
@@ -125,8 +128,31 @@ numeric suffix (`configuration-1.png`, `configuration-2.png`).
 
 ## Where screenshots come from
 
-Capture the bare window at 2x (Retina), dark mode, default window size. Do not add
-a backdrop or padding in the capture tool. Then frame it straight into place:
+**Mac app screens are desktop stills**: the Superwhisper window plus 160 pt of
+real, clean desktop around it, same wallpaper and window position in every shot.
+Produce them with demo data, never a real profile:
+
+1. Run a Debug build (bundle ID `com.superduper.superwhisper.debug`) in fresh-user
+   mode: Debug view → New user onboarding → Restart. Confirm the ID with
+   `plutil -extract CFBundleIdentifier raw <app>/Contents/Info.plist`; a build with
+   the release ID loads the real profile.
+2. Quit it, run `python3 scripts/demo-data.py seed`, relaunch.
+3. `python3 scripts/watch-shots.py desk clean`, then `watch-shots.py run` while a
+   person clicks through, pausing about 2 s per screen. Stills land in
+   `captures/watch/<session>/` (gitignored).
+4. Place each keeper with `--frame --no-backdrop`, then `desk restore`.
+
+Both scripts document their flags in `--help`. The History index is shared by every
+build and rebuilt from the active app folder on launch, so the user's normal app
+restores their History when it next opens.
+
+Menu bar menus and windows under 200×100 pt (recording window, meeting prompts)
+are outside the watcher; take those as full-screen captures and crop to match.
+
+Every other screenshot (other platforms, terminals, Finder) is a bare window on
+the gradient. Capture the bare window at 2x (Retina), dark mode, default window
+size. Do not add a backdrop or padding in the capture tool. Then frame it straight
+into place:
 
 ```
 python3 scripts/optimize-images.py --frame ~/Desktop/capture.png images/screens/mac/new-screen.png

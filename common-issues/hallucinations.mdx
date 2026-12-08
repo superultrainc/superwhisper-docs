@@ -9,7 +9,7 @@ Words you never said, repeated phrases, or content the AI added on its own are c
 2. **AI processing**: the text is processed according to the mode
 
 <Tip>
-Open the dictation in [History](/get-started/history) and compare the raw transcription with the AI result to see which stage produced the problem.
+Open the dictation on [Home](/get-started/history) and compare the raw transcription with the AI result to see which stage produced the problem.
 </Tip>
 
 ---
@@ -29,11 +29,11 @@ Hallucinations at the transcription stage have two main causes:
 ---
 ### Fix: check that silence removal is on
 <Frame>
-  <img src="/images/screens/mac/settings-audio-processing.png" alt="Advanced settings Audio processing card with Silence removal and Dynamic normalization" />
+  <img src="/images/screens/mac/settings-other.png" alt="Advanced Other settings with Silence removal on and Dynamic normalization off under Audio processing" />
 </Frame>
 <Steps>
-  <Step title="Open advanced settings">
-    Go to **Settings → Configuration** and click **Advanced settings** at the bottom of the page.
+  <Step title="Open Other settings">
+    Go to **Settings → Advanced → Other**.
   </Step>
   <Step title="Enable Silence removal">
     Under **Audio processing**, make sure **Silence removal** is on. It cuts silent periods from your audio before transcription, which can reduce silence-related hallucinations. It is on by default in macOS 2.18.3 and later.
@@ -67,7 +67,7 @@ These have three usual causes:
 ---
 ### Custom mode prompts
 
-Built-in modes ship with tuned instructions. In custom modes, the prompt is yours, and hallucinations usually come from:
+Presets such as Message and Mail ship with tuned instructions. With the Custom preset, the prompt is yours, and hallucinations usually come from:
 - Imprecise instructions
 - Missing examples
 - Conflicting directives

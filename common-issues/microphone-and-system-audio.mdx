@@ -5,12 +5,12 @@ description: "Fix the wrong microphone, empty system audio recordings, and Muffl
 
 ## Superwhisper uses the wrong microphone
 
-Click the **microphone button** at the top right of the **Home**, **Configuration**, and **Sound** pages to see and switch the active input device:
+Use **Microphone** under **Recording** in **Settings → Sound**, or the microphone card on **Home**, to see and switch the active input device:
 
 <img
   style={{ borderRadius: '0.5rem' }}
   src="/images/screens/mac/input-device-dropdown.png"
-  alt="Superwhisper input device selector open from the top-right of the settings window"
+  alt="Superwhisper input device selector open from the microphone control"
 />
 
 - **Use system default** follows whatever macOS or Windows has selected, which changes when a Bluetooth headset connects. If Superwhisper switches microphones on its own, the system default changed underneath it.
@@ -21,13 +21,19 @@ Click the **microphone button** at the top right of the **Home**, **Configuratio
 
 When a Bluetooth headset's microphone is active, audio quality often drops. This is a Bluetooth limitation, not a Superwhisper setting, and it can reduce transcription accuracy. Try selecting your **built-in microphone** as the input and keep listening through the headset.
 
+Newer Mac versions fix several AirPods problems. If you see one of these, update Superwhisper:
+
+- **Your first words are cut off**: on Mac 3.5.2 and later, dictation starts almost instantly with AirPods
+- **Your music gets quieter or shifts to one side** when a dictation starts or stops: fixed in Mac 3.5.2
+- **Recordings sound poor**: Mac 3.5.1 records at higher quality with AirPods and switches between AirPods audio modes more smoothly
+
 ## System audio recordings come out empty or silent
 
 System audio is what your computer plays, such as the other side of a call. [Meetings](/meetings/overview) records it automatically. Dictation modes record it only when the mode has it turned on:
 
 1. **Grant the permission**: system audio needs **Screen & System Audio Recording** permission. Open **System Settings → Privacy & Security → Screen & System Audio Recording** (called **Screen Recording** on macOS 14) and enable Superwhisper. Quit and reopen the app if macOS asks
 2. **Enable it in the mode**: for a dictation mode, edit the mode and turn on **Record from system audio**. It records applications on your main display along with your microphone. See [audio options](/modes/modes#advanced-settings)
-3. **A still waveform is normal**: the waveform doesn't move during system-audio capture. Check [History](/get-started/history) to confirm the audio recorded
+3. **A still waveform is normal**: the waveform doesn't move during system-audio capture. Check the dictation on [Home](/get-started/history) to confirm the audio recorded
 4. **Check your org policy**: on an Enterprise license, your organization can disable system audio recording org-wide, which also hides Meetings. If the option is missing, ask your admin
 5. **Rule out your audio device**: if a meeting recorded silent, retry with built-in speakers or wired headphones. If that works, the device is the cause. If it still fails, email [support@superwhisper.com](mailto:support@superwhisper.com) with the device model and your macOS version
 

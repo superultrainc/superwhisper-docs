@@ -3,21 +3,25 @@ title: "Summaries and templates"
 description: "See how Superwhisper writes meeting summaries with decisions and action items. Switch templates, edit the built-in instructions, or write your own."
 ---
 
-When a recording ends, the **LLM** from [Meeting settings](/meetings/overview#meeting-settings) reads the transcript and your private notes and writes the summary. It's written in the language of the transcript. On Mac 3.4.0 and later, this is guaranteed.
+When a recording ends, the summary model from [Meeting settings](/meetings/overview#meeting-settings) (S1-Language on **Cloud**, Tiny Aya 3B on **Offline**) reads the transcript and your private notes and writes the summary. It's written in the language of the transcript. On Mac 3.4.0 and later, this is guaranteed.
 
 <Frame>
-  <img src="/images/screens/mac/meeting-summary.png" alt="A finished meeting summary with Decisions and Action items checkboxes" />
+  <img src="/images/screens/mac/meeting-summary.png" alt="A finished meeting summary with Summary, Decisions, and Action items checkboxes, plus Private Notes below" />
 </Frame>
 
 ## What a summary contains
 
-The built-in **Summary** template writes notes for someone who missed the meeting:
+The built-in **Summary** template writes notes you can read in under a minute. What you owe comes first:
 
-- **Title and overview**: three to five sentences
-- **Topics**: a section for each, with facts and the reasons behind them
-- **Decisions**: what was agreed, and why
-- **Open questions**: what is still unresolved
+- **Title and overview**: one or two sentences on who met, why, and what was settled
 - **Action items**: checkboxes with an owner, like `- [ ] @Sam send the revised quote`
+- **Decisions**: what was agreed
+- **Open questions**: what is still unresolved
+- **Key points**: facts worth keeping, each on one line. A longer meeting gets more, up to eight
+
+A section with nothing in it is left out.
+
+Before Mac 3.5.2, summaries were longer. They opened with a three-to-five-sentence overview and a section for each topic, and ended with the action items. Choose **Regenerate** on an older meeting to rewrite it in the shorter layout.
 
 Edit the title and summary in the meeting window. Click a checkbox to mark an action item done.
 
@@ -35,13 +39,13 @@ A template is the instructions the language model follows. It doesn't change the
 
 ### Switch templates
 
-Click the template button in the meeting toolbar and pick a template. To choose one before the meeting, use the arrow next to **Record** in the [meeting prompt](/meetings/record#start-a-recording).
+Click the template button (the document icon with an arrow) at the left of the meeting toolbar and pick a template. To choose one before the meeting, use the arrow next to **Record** in the [meeting prompt](/meetings/record#start-a-recording).
 
 Each meeting keeps every summary you generate, so switching back is instant. Choose **Regenerate** to rewrite the current one, for example after you add notes or rename speakers.
 
 ### Write your own template
 
-1. Click the template button and choose **New template**
+1. Click the template button and choose **New template**, or click **New template** in **All templates**
 2. Name it
 3. Write the instructions: what to include, the structure, the tone, and the audience
 4. Save it, then pick it in the toolbar
@@ -53,10 +57,10 @@ For example, a **client call** template that lists requirements, budget, objecti
 Choose **All templates** in the template menu.
 
 <Frame>
-  <img src="/images/screens/mac/meeting-templates.png" alt="The Summary Templates window listing the built-in and starter templates" />
+  <img src="/images/screens/mac/meeting-templates.png" alt="The Summary Templates window with Summary selected, My templates (Action items, Email follow up, New template), the instructions text, and an Apply template button" />
 </Frame>
 
-- **Edit**: change any template's instructions, including **Summary**. Unedited built-in templates improve with app updates
+- **Edit**: change any template's instructions, including **Summary**. Click **Apply template** to use it. Unedited built-in templates improve with app updates
 - **Star**: show a template in the toolbar menu
 - **Rename** or **delete**: your own templates
 

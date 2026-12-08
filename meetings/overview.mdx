@@ -13,7 +13,13 @@ Meetings records your microphone and your Mac's audio, shows a live transcript w
 Meetings needs macOS and Superwhisper 3.0 or later. It's a **Pro** feature. On the Free plan, it uses your free trial words. See [Plans](#plans). On an Enterprise license, your admin can [turn Meetings off](/enterprise/configuration#how-policies-affect-meetings).
 </Note>
 
-Meetings live in their own **Meetings** tab. They don't appear in [History](/get-started/history) or count in your dictation stats.
+Meetings live in their own **Meetings** tab in the sidebar. They don't appear in the **Dictations** list on [Home](/get-started/history) or count in your dictation stats.
+
+The tab lists your meetings in a timeline grouped by day. Each row shows the time, the length, the title, the first line of the summary, and avatars for the speakers. Click **+** to start a meeting, the magnifier to search, and the sidebar button to toggle the side panel.
+
+<Frame>
+  <img src="/images/screens/mac/meetings-tab.png" alt="The Meetings tab with past meetings in a timeline grouped by day: Today, Yesterday, and 2 days ago" />
+</Frame>
 
 ## Permissions
 
@@ -23,47 +29,62 @@ Meetings live in their own **Meetings** tab. They don't appear in [History](/get
 
 ## Set up
 
-The first time you open the **Meetings** tab, a short tour asks how Superwhisper should offer to record. To replay it, click the **i** next to the **Meetings** title.
+The first time you open the **Meetings** tab, a short tour walks you through meetings. To replay it, click the **i** next to the **Meetings** title.
+
+1. **Detect**: choose how Superwhisper offers to record: **Off**, **Notify**, or **Auto-record**. See [Meeting detection](#meeting-detection)
+2. **Record**: see a live transcript. Click **Enable system audio** to record the other side of the call, or **Not now** to skip
+3. **Notes, end, and summary**: add private notes, end the recording, and find the summary in the **Meetings** tab
+4. **Calendar**: connect a calendar so each summary knows the meeting's name and who was there
+5. **Templates**: shape every summary with a [template](/meetings/summaries#templates)
+6. **Models**: if the models aren't ready, the tour offers **Download models**. On an Enterprise license that turns off cloud models, it downloads the local models
 
 <Frame>
-  <img src="/images/screens/mac/meetings-onboarding.png" alt="The Meetings tour step that asks how Superwhisper should offer to record: Off, Notify, or Auto-record" />
+  <img src="/images/screens/mac/meetings-onboarding.png" alt="The first tour step: When a meeting is detected, click Record. The Off, Notify, and Auto-record choices sit below a Meeting detected prompt" />
 </Frame>
-
-If the tab shows **Set up meetings**, click it and choose your models.
-
-### Meeting settings
-
-Click the gear on the **Meetings** tab. These settings apply to meetings only, not to your dictation modes.
 
 <Frame>
-  <img src="/images/screens/mac/meeting-settings.png" alt="Meeting settings with Cohere Transcribe and Tiny Aya 3B selected, and the Notifications group" />
+  <img src="/images/screens/mac/meetings-onboarding-transcript.png" alt="The second tour step: a live transcript with an Enable system audio button and a Not now link" />
 </Frame>
+
+If the tab shows **Set up meetings**, click it to finish setup.
+
+## Meeting settings
+
+Click the panel icon at the top right of the **Meetings** tab to open **Meeting settings**. These settings apply to meetings only, not to your dictation modes. Click the back arrow to close it.
+
+<Frame>
+  <img src="/images/screens/mac/meeting-settings.png" alt="Meeting settings with Models set to Cloud processing, the Notifications group with Recording suggestion on Notify, and the Agents group" />
+</Frame>
+
+### Models
 
 - **Language**: pins the transcription language. **Auto** works for most meetings
-- **Voice**: the voice model that writes the transcript
-- **LLM**: the language model that writes the summary
-- **Recording suggestion**: see [Meeting detection](#meeting-detection)
-- **Calendar integration**: see [Calendar integration](#calendar-integration)
-- **Agents**: see [Ask an agent](/meetings/share#ask-an-agent-about-your-meetings)
+- **Processing**: **Cloud** is the fastest and most accurate. **Offline** keeps meetings on your Mac. See [Private and offline meetings](/meetings/offline)
+- **Custom models**: open it to pick **Voice** and **LLM** yourself. When you do, the **Processing** switch shows **Custom models, set below**
 
-### Choose models
-
-- **Voice**: the list starts with the best models for meetings. Cohere Transcribe is the most accurate local model. S1-Voice is the cloud default. Parakeet, Scribe, and Nova 3 follow
-- **LLM**: S1-Language is the cloud default. For local summaries, choose **Tiny Aya 3B** or **Qwen 3.5 2B**. S1-mini can't write summaries
+**Cloud** uses S1-Voice for the transcript and S1-Language for the summary. **Offline** uses Cohere Transcribe and Tiny Aya 3B. Under **Custom models**, choose any voice model and language model the list offers. S1-mini can't write summaries.
 
 Voice models that can stream do so automatically. Meetings has no **Realtime** switch.
 
 Speaker separation always runs on your Mac. Its model (about 150 MB) downloads before your first meeting.
 
-To keep everything on your Mac, see [Private and offline meetings](/meetings/offline).
+### Notifications
+
+- **Recording suggestion**: **Off**, **Notify**, or **Auto**. See [Meeting detection](#meeting-detection)
+- **Apple Calendar** and **Google Calendar**: see [Calendar integration](#calendar-integration)
+
+### Agents and imports
+
+- **Agents**: connect an app to ask questions about your meetings. See [Ask an agent](/meetings/share#ask-an-agent-about-your-meetings)
+- **From other apps**: bring in meetings from Wispr Flow, Granola, or Otter. See [Import meetings from other apps](#import-meetings-from-other-apps)
 
 ## Meeting detection
 
-Set **Recording suggestion** in **Meeting settings**:
+Set **Recording suggestion** under **Notifications** in **Meeting settings**. The tour also asks once.
 
 - **Off**: no prompts. Start each recording from the **Meetings** tab
 - **Notify**: a **Meeting detected** prompt appears when a call starts. Click **Record**
-- **Auto**: recording starts by itself
+- **Auto**: recording starts by itself (shown as **Auto-record** in the tour)
 
 Either way, Superwhisper asks before it stops a recording.
 
@@ -73,7 +94,7 @@ Detection works with **Zoom**, **Google Meet**, **Microsoft Teams**, and **Slack
 
 ## Calendar integration
 
-Connect a calendar in **Meeting settings** to get a reminder about a minute before each meeting. Turn on either source, or both:
+Turn on a calendar under **Notifications** in **Meeting settings** to get a reminder about a minute before each meeting. Turn on either source, or both:
 
 - **Apple Calendar** reads the calendar in the macOS Calendar app. It covers every account you added there, including Google, Microsoft 365, and iCloud
 - **Google Calendar** signs in to your Google account and doesn't need the macOS Calendar app
@@ -96,13 +117,13 @@ Each reminder works like this:
 
 On Mac 3.3.0 and later, bring meetings over from Granola, Wispr Flow, or Otter. Imported meetings keep their transcript and notes, but not their audio.
 
-1. Click the gear on the **Meetings** tab and find **From other apps**
-2. Open the app's row and click the button there to go to its export
+1. Open **Meeting settings** (the panel icon at the top right of the **Meetings** tab) and scroll to **From other apps**
+2. Open the app's row and click **Take me there** to go to its export
 3. Export your meetings:
    - **Granola:** **Settings → Profile**, then **Generate CSV**. Granola emails you a download link, which can take a couple of hours
    - **Wispr Flow:** **Settings → Data and Privacy**, then **Request a copy** under **Download your data**. Click **Download** when it's ready
    - **Otter:** open a conversation, click **Export**, and save. On a paid plan, select several on **Home** to export them at once
-4. Drop the ZIP onto the **Import meetings** box, or click it to select files
+4. Drop the export onto the **Import meetings** box (**Drop an export from any of these apps, or select files**), or click it to select files
 
 Superwhisper imports only meetings it doesn't have yet.
 

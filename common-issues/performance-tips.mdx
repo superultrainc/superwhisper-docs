@@ -30,13 +30,13 @@ If dictations process slowly or the app feels heavy, the tips below cover the ar
 Local models run directly on your computer, so your hardware sets the processing speed.
 
 <Steps>
-  <Step title="Tune Voice model active duration">
+  <Step title="Tune Model active duration">
     <img
     style={{ borderRadius: '0.5rem' }}
-    src="/images/screens/mac/settings-voice-model.png"
-    alt="Superwhisper Voice model active duration setting"
+    src="/images/screens/mac/settings-models.png"
+    alt="Superwhisper Models settings with the Model active duration setting"
     />
-    In **Settings → Configuration → Advanced settings**, under **Voice model**, adjust **Voice model active duration**. See [advanced settings](/get-started/settings-advanced#voice-model). It sets how long voice models stay loaded:
+    In **Settings → Models**, under **Local models**, adjust **Model active duration**. See [Models settings](/get-started/choose-your-model#explore-more-models). It sets how long local models stay loaded after you stop using them:
     - Settings range from 10 seconds to 1 hour
     - Shorter durations free memory but reload the model for each new dictation
     - Longer durations keep the model ready but hold more memory
@@ -63,7 +63,7 @@ Cloud models process your dictation on remote servers, so your hardware matters 
     - Local models, such as **Parakeet Multilanguage** (494 MB), run offline and keep audio on your device
     - Smaller local models, such as **Whisper Tiny** or **Whisper Base**, use less memory
   </Step>
-  <Step title="Find the slow step in History">
-    Open a dictation in [History](/get-started/history) and compare the voice and AI processing times in the right sidebar. Whichever step is slow, switch that model.
+  <Step title="Find the slow step on Home">
+    Open a dictation on [Home](/get-started/history) and compare the voice and AI processing times in the detail sidebar. Whichever step is slow, switch that model.
   </Step>
 </Steps>

@@ -3,7 +3,7 @@ title: "AI formatting didn't run and pasted raw text"
 description: "Fix dictations where the AI step failed and Superwhisper pasted your raw transcription. Your words are safe in History."
 ---
 
-When the AI processing step (the language model that formats your text) fails on macOS, Superwhisper pastes your raw transcription instead. You see unformatted text where you expected the mode's output. Your words aren't lost: the dictation is saved in [History](/get-started/history), and you can [reprocess it](/get-started/history#reprocess-a-dictation) once the cause is fixed.
+When the AI processing step (the language model that formats your text) fails on macOS, Superwhisper pastes your raw transcription instead. You see unformatted text where you expected the mode's output. Your words aren't lost: the dictation is saved in the [Dictations list on Home](/get-started/history), and you can [process it again](/get-started/history#process-again) once the cause is fixed.
 
 On Windows, you may see an error instead. The messages are **Error during local LLM inference** or **Error while making chat query**. The fixes below apply to both.
 
@@ -14,19 +14,19 @@ On Windows, you may see an error instead. The messages are **Error during local 
     Most language models run in the cloud, even in modes with a local voice model. If you're offline, switch the mode's **Language Model** to a local one like **S1-mini** or reconnect.
   </Step>
   <Step title="Retry from History">
-    Open the dictation in [History](/get-started/history#reprocess-a-dictation) and reprocess it. Transient provider errors clear on retry.
+    Expand the dictation on Home and [process it again](/get-started/history#process-again). Transient provider errors clear on retry.
   </Step>
   <Step title="Switch the language model">
     Edit the mode and pick a different **Language Model**. If the error follows one specific model, that provider is the problem.
   </Step>
   <Step title="Update Superwhisper">
-    Use **Check for Updates** in **Settings → Configuration**. Updates can include fixes for provider changes.
+    Choose **Help → Check for Updates...** in the sidebar. Updates can include fixes for provider changes.
   </Step>
 </Steps>
 
 ## Errors with your own API keys
 
-If the failing model is one you added with **Bring your own key** (the key button at the top of **Settings → Models library**):
+If the failing model is one you added with **Bring your own key** (the key button at the top of **Settings → Models → Model library**):
 
 - **Re-check the key**: paste it fresh from the provider's dashboard. Expired or restricted keys can fail.
 - **Google Gemini keys**: if a Gemini key keeps failing, create a new key in Google AI Studio and paste it fresh.
@@ -36,4 +36,4 @@ Built-in cloud models need none of this. If you don't need your own keys, switch
 
 ## Report it
 
-Turn on **Error logging** in **Settings → Configuration**, reproduce the error once, then [report the recording from History](/get-started/history#report-an-issue). Name the mode and the model it uses in your report.
+Turn on **Error logging** in **Settings → Application**, reproduce the error once, then [report the recording from Home](/get-started/history#report-an-issue). Name the mode and the model it uses in your report.

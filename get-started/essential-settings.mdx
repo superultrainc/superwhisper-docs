@@ -5,24 +5,35 @@ description: "Set up keyboard shortcuts, push to talk, microphone input, and sou
 
 ## Open settings
 
-There are four ways to access the Superwhisper settings:
+Settings opens as a sheet over the main window. Click **Settings** at the bottom of the sidebar.
 
-1. Click the **Superwhisper icon in the menu bar** (near the Wi-Fi icon) and choose **Settings**
-2. Right-click the **mini recording window** and choose **Open Settings**
-3. Press **⌘ ,** while the app is active (requires "Show in Dock" in [advanced settings](/get-started/settings-advanced#application))
-4. Open the deep link `superwhisper://settings` from any launcher or automation
+To bring up the main window first, use either of these:
+
+1. Click the **Superwhisper icon in the menu bar** (near the Wi-Fi icon) and choose **Open Superwhisper**, or press **⌘ ,** while Superwhisper is active
+2. Open the deep link `superwhisper://settings` from any launcher or automation
+
+The sheet has these panes: **Appearance**, **Sound**, **Shortcuts**, **Application**, and **Models**. Under **Advanced** you find **Text input**, **Agents**, and **Other**. See [Advanced settings](/get-started/settings-advanced).
 
 <Note>On Windows, click the Superwhisper icon in the system tray.</Note>
 
+## Appearance
+
+Open **Settings → Appearance**.
+
+<Frame>
+  <img src="/images/screens/mac/settings-appearance.png" alt="Superwhisper Appearance settings with Theme choices Auto, Light, and Dark and Recording window choices Classic, Mini, and None" />
+</Frame>
+
+- **Theme**: choose **Auto** (follows macOS), **Light**, or **Dark**
+- **Recording window**: choose **Classic**, **Mini**, or **None**. **None** hides the window while you record
+
 ## Keyboard shortcuts
 
-Open the **Shortcuts** tab in the sidebar. On Mac versions before 3.4.0, shortcuts are in **Settings → Configuration**.
+Open **Settings → Shortcuts**. On Mac versions before 3.5.0, shortcuts are in **Settings → Configuration**.
 
-<img
-  style={{ borderRadius: '0.5rem' }}
-  src="/images/screens/mac/configuration-1.png"
-  alt="Superwhisper Configuration pane showing keyboard shortcut settings"
-/>
+<Frame>
+  <img src="/images/screens/mac/settings-shortcuts.png" alt="Superwhisper Shortcuts settings listing Push to Talk, Toggle Recording, Mouse shortcut, Change mode, Cancel Recording, and Send" />
+</Frame>
 
 - **Toggle Recording**: Press to start/stop recording. The default is **⌥ Space**.
 - **Push to Talk**: Press-and-hold to record, release to stop. A quick tap acts as toggle.
@@ -30,6 +41,15 @@ Open the **Shortcuts** tab in the sidebar. On Mac versions before 3.4.0, shortcu
 - **Change mode**: Press-and-hold to open the mode changer, then tap the key or use arrows to cycle through modes. Modes can be changed before or during a dictation. The default is **⌥ ⇧ K**.
 - **Mouse shortcut**: Assign a mouse button: quick click toggles, press-and-hold acts as push-to-talk. Note that some mice can't detect sustained holds.
 - **Send** (Mac 3.4.0 and later): Press during a recording to stop it and send the result. Superwhisper pastes the text, then presses Return for you. Set it to a key or a double tap.
+
+### Turn off a shortcut
+
+On Mac 3.5.0 and later, you can turn off a shortcut you don't use, including a default one such as **⌥ ⇧ K**. This frees the keys for other apps.
+
+1. Find the shortcut in **Settings → Shortcuts**
+2. Click the **X** button on the shortcut (**Disable**)
+
+If you changed the shortcut, the button shows a reset arrow instead. Click it once to go back to the default, then click the **X**. The shortcut stays off after you restart Superwhisper.
 
 ### Double-tap shortcuts
 
@@ -43,15 +63,19 @@ On Mac 3.4.0 and later, you can set **Toggle Recording** or **Send** to a double
 **Global vs. mode-specific shortcuts.** The global shortcuts above start recording using the active mode. Separately, each mode has its own **Keyboard shortcut** that starts a recording in that specific mode. If a shortcut triggers the wrong mode, check whether it's assigned in both places.
 </Warning>
 
-## Application behavior
+## Application
 
-Scroll down in **Configuration** for update settings, launch on login, and error logging, which helps when you work with support. **Keep recordings for** is also here. It deletes older dictations automatically. See [History](/get-started/history#delete-recordings-automatically).
+Open **Settings → Application**.
 
-<img
-  style={{ borderRadius: '0.5rem' }}
-  src="/images/screens/mac/configuration-2.png"
-  alt="Superwhisper Application settings showing updates, launch on login, and error logging"
-/>
+<Frame>
+  <img src="/images/screens/mac/settings-application.png" alt="Superwhisper Application settings: Automatically check for updates, Launch on login, Error logging, Keep recordings for, and Show in Dock" />
+</Frame>
+
+- **Automatically check for updates**
+- **Launch on login**
+- **Error logging**: records diagnostic detail that helps when you work with support. See [Logs and reporting bugs](/common-issues/diagnostics)
+- **Keep recordings for**: deletes older dictations automatically. See [Home](/get-started/history#delete-recordings-automatically)
+- **Show in Dock**: shows or hides the Dock icon. Superwhisper lives in the menu bar and hides its Dock icon by default. Opening the app again shows the main window
 
 ## Sound and microphone
 
@@ -60,21 +84,22 @@ Open **Settings → Sound**.
 <img
   style={{ borderRadius: '0.5rem' }}
   src="/images/screens/mac/sound.png"
-  alt="Superwhisper Sound settings showing sound effects and recording options"
+  alt="Superwhisper Sound settings: Sound effects (Simple, Classic, Mechanical, Off), Volume, Microphone, Sound while recording, and Automatically increase microphone volume"
 />
 
 - **Sound effects**: the sounds that play when recording starts and stops. Choose **Simple**, **Classic**, **Mechanical** (new in 3.3.1), or **Off**, and set their **Volume**. Click a speaker icon to preview a sound
+- **Microphone**: the input device for dictation
 - **Sound while recording**: what happens to your music and videos while you dictate. See below
 - **Automatically increase microphone volume**: sets your microphone input to full volume when a recording starts. It works only when you use the system default device
 
-**Silence removal** moved to [advanced settings](/get-started/settings-advanced#audio-processing).
+**Silence removal** is in [Advanced → Other](/get-started/settings-advanced#audio-processing).
 
-To pick a microphone, click the **microphone button** at the top right of the **Home**, **Configuration**, and **Sound** pages. Leave it on **Use system default** to follow macOS. You can also switch input from the [menu bar icon](/get-started/interface-menu-bar).
+To pick a microphone, use **Microphone** under **Recording** in **Settings → Sound**, or the microphone card on **Home**. Leave it on **Use system default** to follow macOS. You can also switch input from the [menu bar icon](/get-started/interface-menu-bar).
 
 <img
   style={{ borderRadius: '0.5rem' }}
   src="/images/screens/mac/input-device-dropdown.png"
-  alt="Superwhisper input device selector open from the top-right of the settings window"
+  alt="Superwhisper input device selector open from the microphone control"
 />
 
 ### Sound while recording
@@ -100,5 +125,5 @@ This is separate from the transcription language, which you set in each mode. Se
 ## More settings
 
 <Card title="Advanced settings" icon="gears" href="/get-started/settings-advanced">
-  App folder location, FileSync, silence removal, clipboard content, and other power-user options.
+  Text input, agents, silence removal, app folder location, and other power-user options.
 </Card>

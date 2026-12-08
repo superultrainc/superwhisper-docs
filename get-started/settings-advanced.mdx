@@ -1,81 +1,17 @@
 ---
 title: "Advanced settings"
-description: "Superwhisper's advanced settings cover application behavior, the voice model, audio processing, folder location, and text delivery. Learn what each option does."
+description: "Superwhisper's Advanced settings cover text delivery, coding agents, audio processing, and the app folder. Learn what each option does."
 ---
 
-To open advanced settings, go to **Settings → Configuration** and click **Advanced settings** at the bottom of the page. They control application behavior, performance, text delivery, and where Superwhisper stores its files.
-
-## Application
-
-<img
-  style={{ borderRadius: '0.5rem' }}
-  src="/images/screens/mac/settings-application.png"
-  alt="Superwhisper Application settings: Show in Dock, Start Recording on Menubar Click, Close after transcription"
-/>
-
-### Show in Dock
-Controls whether Superwhisper appears in your Dock. Since 3.3.1, Superwhisper lives in the menu bar and hides its Dock icon by default. Opening the app again shows settings.
-
-### Start Recording on Menubar Click
-Left-clicking the menu bar icon starts or stops recording. Right-click the icon to open the regular menu.
-
-### Close after transcription
-On (the default): the recording window closes when every dictation completes, even if Superwhisper didn't detect a paste. Off: the window stays open only when no paste was detected, so you can copy the result. The setting is unavailable when **Recording window** is set to **None** in **Configuration**.
-
-When it is on and Superwhisper can't confirm a paste, it shows a **Copied to clipboard** notification and keeps the dictation on your clipboard. Press **⌘ V** to paste it. Turn **Close after transcription** off to stop this notification. The window then stays open instead. This applies to 3.2.2 and later. See [Text not pasting](/common-issues/pasting-issues#copied-to-clipboard-notification).
-
-## Voice model
-
-<img
-  style={{ borderRadius: '0.5rem' }}
-  src="/images/screens/mac/settings-voice-model.png"
-  alt="Superwhisper Voice model active duration setting"
-/>
-
-**Voice model active duration** controls how long the voice model stays loaded in memory. Longer durations make the next dictation start faster but hold memory from other applications. Shorter durations free memory but add load time when a new dictation starts.
-
-## Audio processing
-
-<Frame>
-  <img src="/images/screens/mac/settings-audio-processing.png" alt="Advanced settings Audio processing card with Silence removal and Dynamic normalization" />
-</Frame>
-
-### Silence removal
-Removes silence from your recordings before processing. This improves accuracy, reduces [hallucinations](/common-issues/hallucinations), and speeds up long recordings with many pauses.
-
-### Dynamic normalization
-Adjusts the loudness and filtering of each recording based on its audio, so quiet and loud recordings transcribe equally well.
-
-## App folder location
-
-<img
-  style={{ borderRadius: '0.5rem' }}
-  src="/images/screens/mac/settings-folder-location.png"
-  alt="Superwhisper app folder location with Change folder button and Filesync toggle"
-/>
-
-Superwhisper keeps its files in the `~/superwhisper` folder in your home directory by default (older installs may still use `~/Documents/superwhisper`). The folder stores your history, custom modes, vocabulary, and text replacements. [Back it up](/get-started/backing-up-settings) to preserve your setup or move it to a new machine. Use **Change folder** to store it somewhere else.
-
-<Note>
-Superwhisper uses this folder actively during dictation, so keep it locally accessible on your device.
-</Note>
-
-### Filesync
-Syncs your Superwhisper configuration files across all installations registered under the same license.
+Open **Settings** and expand **Advanced** in the pane list. It holds three panes: **Text input**, **Agents**, and **Other**. For the everyday panes, see [Essential settings](/get-started/essential-settings). For model settings, see [Choose a model](/get-started/choose-your-model#explore-more-models).
 
 ## Text input
 
-<img
-  style={{ borderRadius: '0.5rem' }}
-  src="/images/screens/mac/settings-text-input.png"
-  alt="Superwhisper Text input settings: clipboard content, clipboard history, paste result, auto-send, simulate keypresses"
-/>
+Open **Settings → Advanced → Text input**.
 
-### Paste result text
-Delivers your result by pasting at the cursor. If you turn it off, Superwhisper still saves results to your clipboard; paste them manually.
-
-### Hold shift to auto-send after paste
-Holding Shift when you finish a dictation simulates pressing Return. Useful for quick messages in chat applications. This option shows only when **Paste result text** is on.
+<Frame>
+  <img src="/images/screens/mac/settings-text-input.png" alt="Superwhisper Text input settings: Clipboard content, Clipboard history, Paste result text, Hold shift to auto-send after paste, Simulate keypresses" />
+</Frame>
 
 ### Clipboard content
 Sets what is on your clipboard after a dictation pastes:
@@ -86,19 +22,60 @@ Sets what is on your clipboard after a dictation pastes:
 ### Clipboard history
 When on, clipboard history apps like Maccy, Paste, or Alfred keep a copy of each dictation.
 
+### Paste result text
+Delivers your result by pasting at the cursor. If you turn it off, Superwhisper still saves results to your clipboard; paste them manually.
+
+### Hold shift to auto-send after paste
+Holding Shift when you finish a dictation simulates pressing Return. Useful for quick messages in chat applications. This option shows only when **Paste result text** is on.
+
 ### Simulate keypresses
 An alternative delivery method for applications that block direct pasting, such as secure fields. Superwhisper types the result as individual keystrokes instead.
 
-## Agent plugins
+## Agents
 
-Find this under **Settings → Configuration → Advanced settings → Agent Plugins**. The section shows only when a supported agent is installed on your Mac. Connect Superwhisper to coding agents like Claude Code, Codex, and DeepSeek. See [Coding agents](/get-started/coding-agents).
+Open **Settings → Advanced → Agents**. This pane shows only when a supported agent CLI is installed on your Mac. Click **Install** next to Claude Code, Codex, or DeepSeek to connect it. See [Coding agents](/get-started/coding-agents).
 
-## AI models
+<Frame>
+  <img src="/images/screens/mac/agent-plugins.png" alt="Superwhisper Agents settings listing Claude Code, Codex, and DeepSeek, each with an Install button" />
+</Frame>
 
-<img
-  style={{ borderRadius: '0.5rem' }}
-  src="/images/screens/mac/settings-experimental-models.png"
-  alt="Superwhisper Show experimental models toggle"
-/>
+## Other
 
-**Show experimental models** includes experimental models in the list of available options for your modes.
+Open **Settings → Advanced → Other**.
+
+<Frame>
+  <img src="/images/screens/mac/settings-other.png" alt="Superwhisper Other settings: Start Recording on Menubar Click, Close after transcription, Audio processing, and App folder location" />
+</Frame>
+
+### Start Recording on Menubar Click
+Left-clicking the menu bar icon starts or stops recording. Right-click the icon to open the regular menu.
+
+### Close after transcription
+On (the default): the recording window closes when every dictation completes, even if Superwhisper didn't detect a paste. Off: the window stays open only when no paste was detected, so you can copy the result. The setting is unavailable when **Recording window** is set to **None** in [Appearance](/get-started/essential-settings#appearance).
+
+When it is on and Superwhisper can't confirm a paste, it shows a **Copied to clipboard** notification and keeps the dictation on your clipboard. Press **⌘ V** to paste it. Turn **Close after transcription** off to stop this notification. The window then stays open instead. This applies to 3.2.2 and later. See [Text not pasting](/common-issues/pasting-issues#copied-to-clipboard-notification).
+
+### Audio processing
+
+**Silence removal** removes silence from your recordings before processing. This improves accuracy, reduces [hallucinations](/common-issues/hallucinations), and speeds up long recordings with many pauses.
+
+**Dynamic normalization** adjusts the loudness and filtering of each recording based on its audio, so quiet and loud recordings transcribe equally well.
+
+### App folder location
+
+Superwhisper keeps its files in the `~/superwhisper` folder in your home directory by default (older installs may still use `~/Documents/superwhisper`). The folder stores your dictations, custom modes, vocabulary, and text replacements. [Back it up](/get-started/backing-up-settings) to preserve your setup or move it to a new machine. Use **Change folder...** to store it somewhere else.
+
+<Note>
+Superwhisper uses this folder actively during dictation, so keep it locally accessible on your device.
+</Note>
+
+### Filesync
+
+**Filesync enabled** syncs your Superwhisper configuration files across all installations registered under the same license. It shows below the folder path on a Pro license. If your license has no email, click **Add email to enable**.
+
+## Moved panes
+
+These settings used to live here. They now have their own panes:
+
+- **Show in Dock**, **Keep recordings for**: [Application](/get-started/essential-settings#application)
+- **Model active duration** and **Show experimental models**: [Models](/get-started/choose-your-model#explore-more-models)
