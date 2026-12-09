@@ -26,16 +26,30 @@
               "get-started/quickstart",
               "get-started/choose-your-model",
               "get-started/essential-settings",
-              "get-started/windows",
               {
-                "group": "Superwhisper for iOS",
-                "root": "get-started/ios",
+                "group": "Set up your app",
                 "pages": [
-                  "get-started/ios-action-button"
+                  "get-started/windows",
+                  {
+                    "group": "Superwhisper for iOS",
+                    "root": "get-started/ios",
+                    "pages": [
+                      "get-started/ios-action-button"
+                    ]
+                  },
+                  "get-started/android"
                 ]
               },
-              "get-started/android",
-              "get-started/optimizing-with-ai"
+              {
+                "group": "Submit an issue",
+                "root": "common-issues/report-an-issue",
+                "pages": [
+                  "common-issues/report-an-issue-mac",
+                  "common-issues/report-an-issue-windows",
+                  "common-issues/report-an-issue-android",
+                  "common-issues/report-an-issue-ios"
+                ]
+              }
             ]
           },
           {
@@ -78,6 +92,7 @@
               "get-started/transcribe-files",
               "get-started/coding-agents",
               "get-started/cli",
+              "get-started/optimizing-with-ai",
               "get-started/settings-advanced",
               "get-started/backing-up-settings",
               "get-started/community"
@@ -140,8 +155,7 @@
                   "common-issues/realtime",
                   "common-issues/context",
                   "common-issues/ios-26-keyboard-changes",
-                  "common-issues/diagnostics",
-                  "common-issues/report-an-issue"
+                  "common-issues/diagnostics"
                 ]
               }
             ]
