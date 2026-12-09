@@ -1,11 +1,9 @@
 ---
 title: "Superwhisper on iOS"
-description: "Set up the Superwhisper keyboard on iPhone. Enable it in Settings, dictate into any app, and learn the iOS keyboard limits."
+description: "Set up the keyboard on iPhone or iPad. Use realtime dictation, hold space to record, and keep recording across apps."
 ---
 
-On iPhone, Superwhisper works as a **custom keyboard**: switch to it in any app, dictate, and it inserts your text where you're typing.
-
-Superwhisper supports iPhone only. iPad is not supported.
+Superwhisper works as a **custom keyboard** on iPhone and iPad. You can type, swipe to type, or dictate into a text field.
 
 ## Set up the keyboard
 
@@ -64,9 +62,78 @@ Superwhisper supports iPhone only. iPad is not supported.
   alt="Superwhisper iOS keyboard ready to record inside Messages"
 />
 
+## Hold space to record
+
+Hold the **spacebar** still to start recording. Keep holding while you speak, then release to stop and submit your dictation.
+
+This is on by default. To change it, open Superwhisper and go to **Settings → Keyboard → Hold space to dictate**.
+
+### Move the cursor
+
+Touch the **spacebar** and immediately slide left or right to move the cursor. Lift your finger when it reaches the right place.
+
+Start sliding before the recording begins. Holding still starts dictation instead.
+
+<Tip>
+Turn off **Hold space to dictate** if you prefer holding space to enter cursor control without starting a recording.
+</Tip>
+
+## Turn on realtime dictation
+
+With **Realtime**, your words appear in the text field while you speak, rather than after you stop.
+
+1. Open Superwhisper and go to **Settings → Modes**.
+2. Open the mode you want to use.
+3. Select a voice model and language that support realtime transcription.
+4. Turn on **Realtime**.
+5. Return to your text field and select that mode from the Superwhisper keyboard.
+6. Start recording and speak.
+
+If **Realtime** is missing, the selected voice model or language does not support it. With S1, choose a supported language instead of **Automatic**.
+
+<Note>
+**Realtime** and **Identify speakers** cannot be on together. Turning one on turns the other off.
+</Note>
+
+## Record without switching to Superwhisper
+
+With supported cloud models, you can start and stop dictation without opening the main Superwhisper app.
+
+1. Open Superwhisper and go to **Settings → Modes**.
+2. Open your mode and choose **Cloud** under **Processing**.
+3. Set **Media playback** to **Pause**.
+4. Return to your text field and start recording from the Superwhisper keyboard.
+
+Other audio pauses while you record. If you choose custom models, both models must use Superwhisper-hosted processing for this recording path.
+
 <Warning>
-**On iOS 26.4 and later**, tapping a Superwhisper button that opens the main app no longer returns you to your previous app. Swipe back instead. This is an Apple platform change affecting all third-party keyboards. Details and status: [Adapting to iOS 26.4](/common-issues/ios-26-keyboard-changes).
+Recording inside the keyboard ends when you leave the app or hide the keyboard. Use the steps below to keep recording across apps.
 </Warning>
+
+## Keep recording while you switch apps
+
+Use the main app to record when you need to move between apps without stopping.
+
+1. Open Superwhisper and go to **Settings → Modes**.
+2. Open your mode and set **Media playback** to **Keep playing** or **Lower volume**.
+3. Return to your text field and tap the keyboard's record button.
+4. If Superwhisper opens, return to your previous app. The recording continues in the main app.
+5. Switch between apps as needed while you speak.
+6. Open the Superwhisper keyboard in your destination text field and tap stop to submit the recording there.
+
+Use the record button for this workflow, rather than holding space. Releasing the spacebar submits the recording.
+
+**Keep playing** leaves other audio playing. **Lower volume** reduces its volume while you record.
+
+### Set the default for your modes
+
+To change the shared setting, go to **Settings → Configuration → Media playback**.
+Modes set to **Use default** follow that choice. A mode with its own media setting overrides it.
+
+<Note>
+If opening Superwhisper does not return you to your previous app, switch back manually.
+See [Keyboard doesn't return to your app](/common-issues/ios-26-keyboard-changes).
+</Note>
 
 ## Action Button shortcut
 

@@ -1,25 +1,41 @@
 ---
 title: "Keyboard doesn't return to your app on iOS 26.4"
-description: "Fix the Superwhisper keyboard not returning you to your app on iOS 26.4. Swipe back manually after you start dictation."
+description: "Use dictation without opening Superwhisper, or switch back manually when you record through the main app."
 ---
 
 <Note>
 This page applies only to Superwhisper on iOS. macOS and Windows are not affected.
 </Note>
 
-## The fix
+## Dictate without opening the app
 
-After you tap the Superwhisper keyboard button to start dictation, swipe back to your app yourself. iOS 26.4 no longer lets third-party keyboards return you to the previous app automatically.
+The new keyboard can record without switching to Superwhisper when your mode uses supported cloud models.
+
+1. Open Superwhisper and go to **Settings → Modes**.
+2. Open your mode and choose **Cloud** under **Processing**.
+3. Set **Media playback** to **Pause**.
+4. Return to your text field and record from the Superwhisper keyboard.
+
+See the [iOS keyboard guide](/get-started/ios#record-without-switching-to-superwhisper) for details.
+
+<Warning>
+Recording inside the keyboard ends when you leave the app or hide the keyboard.
+To keep recording across apps, use **Keep playing** or **Lower volume** instead of **Pause**.
+Follow [Keep recording while you switch apps](/get-started/ios#keep-recording-while-you-switch-apps).
+</Warning>
+
+## If Superwhisper opens
+
+Some modes still record through the main app. This includes modes using offline models or **Keep playing** or **Lower volume**.
+
+If Superwhisper does not return you to your previous app, switch back manually. The recording can continue in the main app.
 
 ## What changed
 
-Apple's iOS 26.4 update changed how third-party keyboards work. Superwhisper used to return you to your app after you started dictation. That behavior is no longer available.
+On iOS 26.4, automatic return to the previous app stopped working for third-party keyboards.
+That return step is separate from recording inside the new keyboard, which avoids opening the main app.
 
-Your [modes](/modes/modes) still work as before. This includes **Message**, **Mail**, **Note**, and any custom modes.
-
-<Tip>
-Explore the [built-in modes](/modes/modes) to find the ones that fit your common tasks. You can also [create custom modes](/modes/custom) for specific workflows.
-</Tip>
+Your modes remain available. You can [create custom modes](/modes/custom) for different workflows.
 
 ---
 
