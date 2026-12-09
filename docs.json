@@ -35,7 +35,17 @@
                 ]
               },
               "get-started/android",
-              "get-started/optimizing-with-ai"
+              "get-started/optimizing-with-ai",
+              {
+                "group": "Submit an issue",
+                "root": "common-issues/report-an-issue",
+                "pages": [
+                  "common-issues/report-an-issue-mac",
+                  "common-issues/report-an-issue-windows",
+                  "common-issues/report-an-issue-android",
+                  "common-issues/report-an-issue-ios"
+                ]
+              }
             ]
           },
           {
@@ -101,16 +111,6 @@
             "pages": [
               "security/sensitive-data",
               "security/compliance"
-            ]
-          },
-          {
-            "group": "Submit an issue",
-            "pages": [
-              "common-issues/report-an-issue",
-              "common-issues/report-an-issue-mac",
-              "common-issues/report-an-issue-windows",
-              "common-issues/report-an-issue-android",
-              "common-issues/report-an-issue-ios"
             ]
           },
           {
