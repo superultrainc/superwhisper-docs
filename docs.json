@@ -104,6 +104,16 @@
             ]
           },
           {
+            "group": "Submit an issue",
+            "pages": [
+              "common-issues/report-an-issue",
+              "common-issues/report-an-issue-mac",
+              "common-issues/report-an-issue-windows",
+              "common-issues/report-an-issue-android",
+              "common-issues/report-an-issue-ios"
+            ]
+          },
+          {
             "group": "Troubleshooting",
             "pages": [
               "common-issues/troubleshooting",
@@ -140,8 +150,7 @@
                   "common-issues/realtime",
                   "common-issues/context",
                   "common-issues/ios-26-keyboard-changes",
-                  "common-issues/diagnostics",
-                  "common-issues/report-an-issue"
+                  "common-issues/diagnostics"
                 ]
               }
             ]
