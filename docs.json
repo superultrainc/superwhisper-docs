@@ -26,16 +26,20 @@
               "get-started/quickstart",
               "get-started/choose-your-model",
               "get-started/essential-settings",
-              "get-started/windows",
               {
-                "group": "Superwhisper for iOS",
-                "root": "get-started/ios",
+                "group": "Set up your app",
                 "pages": [
-                  "get-started/ios-action-button"
+                  "get-started/windows",
+                  {
+                    "group": "Superwhisper for iOS",
+                    "root": "get-started/ios",
+                    "pages": [
+                      "get-started/ios-action-button"
+                    ]
+                  },
+                  "get-started/android"
                 ]
               },
-              "get-started/android",
-              "get-started/optimizing-with-ai",
               {
                 "group": "Submit an issue",
                 "root": "common-issues/report-an-issue",
@@ -88,6 +92,7 @@
               "get-started/transcribe-files",
               "get-started/coding-agents",
               "get-started/cli",
+              "get-started/optimizing-with-ai",
               "get-started/settings-advanced",
               "get-started/backing-up-settings",
               "get-started/community"
