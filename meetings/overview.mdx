@@ -50,7 +50,9 @@ If the tab shows **Set up meetings**, click it to finish setup.
 
 ## Meeting settings
 
-Click the panel icon at the top right of the **Meetings** tab to open **Meeting settings**. These settings apply to meetings only, not to your dictation modes. Click the back arrow to close it.
+Click the gear at the top right of the **Meetings** tab. **Settings** opens on its **Meetings** page. These settings apply to meetings only, not to your dictation modes. Press **Esc** or click outside the sheet to close it.
+
+On Mac 3.6.1 and earlier, the panel icon at the top right opens **Meeting settings** as a side panel instead.
 
 <Frame>
   <img src="/images/screens/mac/meeting-settings.png" alt="Meeting settings with Models set to Cloud processing, the Notifications group with Recording suggestion on Notify, and the Agents group" />
@@ -59,10 +61,10 @@ Click the panel icon at the top right of the **Meetings** tab to open **Meeting 
 ### Models
 
 - **Language**: pins the transcription language. **Auto** works for most meetings
-- **Processing**: **Cloud** is the fastest and most accurate. **Offline** keeps meetings on your Mac. See [Private and offline meetings](/meetings/offline)
-- **Custom models**: open it to pick **Voice** and **LLM** yourself. When you do, the **Processing** switch shows **Custom models, set below**
+- **Processing**: choose **Cloud**, **Offline**, or **Custom**. **Cloud** is the fastest and most accurate. **Offline** keeps meetings on your Mac. See [Private and offline meetings](/meetings/offline)
+- **Custom**: shows **Voice** and **LLM**, so you can pick both models yourself
 
-**Cloud** uses S1-Voice for the transcript and S1-Language for the summary. **Offline** uses Cohere Transcribe and Tiny Aya 3B. Under **Custom models**, choose any voice model and language model the list offers. S1-mini can't write summaries.
+**Cloud** uses S1-Voice for the transcript and S1-Language for the summary. **Offline** uses Cohere Transcribe 2 and Tiny Aya 3B. Macs with less than 16 GB of memory get Cohere Transcribe 2 Nano. With **Custom**, choose any voice model and language model the list offers. S1-mini can't write summaries.
 
 Voice models that can stream do so automatically. Meetings has no **Realtime** switch.
 
@@ -117,7 +119,7 @@ Each reminder works like this:
 
 On Mac 3.3.0 and later, bring meetings over from Granola, Wispr Flow, or Otter. Imported meetings keep their transcript and notes, but not their audio.
 
-1. Open **Meeting settings** (the panel icon at the top right of the **Meetings** tab) and scroll to **From other apps**
+1. Open [Meeting settings](#meeting-settings) (the gear at the top right of the **Meetings** tab) and scroll to **From other apps**
 2. Open the app's row and click **Take me there** to go to its export
 3. Export your meetings:
    - **Granola:** **Settings → Profile**, then **Generate CSV**. Granola emails you a download link, which can take a couple of hours
