@@ -7,11 +7,11 @@ With a local voice model and a local language model, the audio, transcript, and 
 
 ## Set up local meetings
 
-1. In the **Meetings** tab, click the panel icon at the top right to open **Meeting settings**
+1. In the **Meetings** tab, click the gear at the top right to open [Meeting settings](/meetings/overview#meeting-settings)
 2. Under **Models**, set **Processing** to **Offline**
 3. Wait for the models to download
 
-**Offline** picks Cohere Transcribe for the voice and Tiny Aya 3B for the summary. On an Intel Mac, it picks the Medium voice model instead, because Cohere Transcribe needs Apple silicon.
+**Offline** picks Cohere Transcribe 2 for the voice and Tiny Aya 3B for the summary. On a Mac with less than 16 GB of memory, it picks Cohere Transcribe 2 Nano. On an Intel Mac, it picks the Medium voice model, because the Cohere models need Apple silicon.
 
 The screenshot shows **Processing** set to **Cloud**. Click **Offline** next to it to switch.
 
@@ -19,16 +19,17 @@ The screenshot shows **Processing** set to **Cloud**. Click **Offline** next to 
   <img src="/images/screens/mac/meeting-settings.png" alt="Meeting settings with the Processing switch on Cloud. Click Offline next to it to keep meetings on your Mac" />
 </Frame>
 
-To pick other models, open **Custom models** under the switch:
+To pick other models, click **Custom** in the **Processing** switch:
 
-1. Set **Voice** to **Cohere Transcribe**, or **Parakeet** for speed over accuracy
+1. Set **Voice** to **Cohere Transcribe 2**, or **Cohere Transcribe 2 Nano** or **Parakeet** for speed over accuracy
 2. Set **LLM** to **Tiny Aya 3B** or **Qwen 3.5 2B**
 
-The **Processing** switch then shows **Custom models, set below**. If your organization turns off cloud models, Meetings uses local models only.
+If your organization turns off cloud models, Meetings uses local models only.
 
 | Model | Role | Size | Best for |
 | --- | --- | --- | --- |
-| Cohere Transcribe | Voice | 1.3 GB | The most accurate local transcription, in 14 languages. Needs Apple silicon |
+| Cohere Transcribe 2 | Voice | 1.2 GB | The most accurate local transcription, in 14 languages. Needs Apple silicon |
+| Cohere Transcribe 2 Nano | Voice | 259 MB | Faster transcription on Macs with less memory, in 14 languages. Needs Apple silicon |
 | Tiny Aya 3B | LLM | 2.1 GB | Summaries in 60+ languages |
 | Qwen 3.5 2B | LLM | 1.3 GB | Faster summaries on smaller Macs |
 

@@ -5,7 +5,7 @@ description: "Compare Superwhisper's voice models, cloud and local. See which la
 
 Voice models turn your recorded audio into text. There are two types: cloud models run on hosted servers with no download, and local models run entirely on your device. Every mode pairs one voice model with an optional [language model](/models/language).
 
-**Which languages are supported?** It depends on the voice model. S1-Voice and the multilingual Whisper models cover 100+ languages. Nova and Scribe support the languages shown in your mode's language menu. Parakeet Multilanguage covers 24. Cohere Transcribe covers 14: English, French, German, Italian, Spanish, Portuguese, Greek, Dutch, Polish, Chinese, Japanese, Korean, Vietnamese, and Arabic. Parakeet and the Whisper (English) models are English only. Pick a language in your mode's settings to see what the selected model supports.
+**Which languages are supported?** It depends on the voice model. S1-Voice and the multilingual Whisper models cover 100+ languages. Nova and Scribe support the languages shown in your mode's language menu. Parakeet Multilanguage covers 24. The Cohere Transcribe models cover 14: English, French, German, Italian, Spanish, Portuguese, Greek, Dutch, Polish, Chinese, Japanese, Korean, Vietnamese, and Arabic. Parakeet and the Whisper (English) models are English only. Pick a language in your mode's settings to see what the selected model supports.
 
 <Note>
 Speed and accuracy columns are relative ratings from 1 to 10, for comparing models at a glance. Measured word error rates and latency come from our benchmark suite: see [How We Benchmark](/models/benchmarks) for the method, or [the leaderboard](https://superwhisper.com/benchmarks) for every number.
@@ -23,11 +23,17 @@ S1-Voice has the lowest word error rate on our benchmarks, 6.6% across the eight
 
 ## Cohere Transcribe (Local)
 
-The most accurate local model, with an 8.4% word error rate on Apple M4. It supports 14 languages (listed above), doesn't translate, and doesn't support realtime transcription. It runs through MLX at 4-bit precision on your device's GPU: Apple silicon on macOS, Vulkan on Windows. It isn't available on Windows ARM.
+The most accurate local model, with an 8.4% word error rate on Apple M4. It supports 14 languages (listed above) and doesn't translate. It runs through MLX at 4-bit precision on your device's GPU: Apple silicon on macOS, Vulkan on Windows. It isn't available on Windows ARM.
 
-| Name              | Lang  | Translate | Speed | Accuracy | Size   | License |
-| ----------------- | ----- | --------- | ----- | -------- | ------ | ------- |
-| Cohere Transcribe | multi | ✖        | 9     | 10       | 1.3 GB | Pro     |
+On Mac 3.6.0 and later, two newer models join it: **Cohere Transcribe 2** and **Cohere Transcribe 2 Nano**, a smaller one for Macs with less memory. Both cover the same 14 languages and need Apple silicon. Cohere Transcribe 2 is the default offline voice model on Apple silicon Macs. Macs with less than 16 GB of memory get Nano.
+
+| Name                     | Lang  | Translate | Speed | Accuracy | Size   | License |
+| ------------------------ | ----- | --------- | ----- | -------- | ------ | ------- |
+| Cohere Transcribe 2      | multi | ✖        | 9     | 10       | 1.2 GB | Pro     |
+| Cohere Transcribe 2 Nano | multi | ✖        | 10    | 9        | 259 MB | Pro     |
+| Cohere Transcribe        | multi | ✖        | 9     | 10       | 1.3 GB | Pro     |
+
+On a Mac, the Cohere models support [realtime transcription](/common-issues/realtime). From Mac 3.6.0, realtime dictation with Cohere formats your text as you speak, so it's ready almost as soon as you stop.
 
 ## Nvidia Parakeet (Local)
 
@@ -89,7 +95,7 @@ Scribe is ElevenLabs Scribe V2, hosted by ElevenLabs. It supports realtime trans
 
 ## Realtime transcription
 
-Realtime shows results as you record. It works with the Nova models, Scribe, and the Parakeet models. On Windows, only the experimental **Parakeet Real-time** models support it, not the standard Parakeet model. See [Realtime on Windows](/common-issues/realtime#realtime-on-windows). Cohere Transcribe and the Whisper models don't support it. On Nvidia (Parakeet) and ElevenLabs models, you can't turn on Realtime and **Identify Speakers** in the same mode.
+Realtime shows results as you record. It works with the Nova models, Scribe, and the Parakeet models. On a Mac, it also works with S1-Voice and the Cohere models. On Windows, only the experimental **Parakeet Real-time** models support it, not the standard Parakeet model. See [Realtime on Windows](/common-issues/realtime#realtime-on-windows). The Whisper models don't support it. On Nvidia (Parakeet) and ElevenLabs models, you can't turn on Realtime and **Identify Speakers** in the same mode.
 
 ## Choosing a model
 
