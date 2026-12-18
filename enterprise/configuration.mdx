@@ -22,7 +22,7 @@ Controls whether members can use Superwhisper's hosted cloud models.
 - **On** (default): members use Superwhisper's cloud models with no extra configuration.
 - **Off**: members are restricted to local models and any [custom models](#custom-models) you've configured, so all AI processing flows through vendors with your own API agreements.
 
-On macOS, onboarding sets up each member's first mode: S1-Voice and S1-Language with cloud models on, or Cohere Transcribe and S1-mini in English with them off. Local processing needs an Apple silicon Mac.
+On macOS, onboarding sets up each member's first mode: S2-Voice and S2-Language with cloud models on, or Cohere Transcribe and S1-mini in English with them off. Local processing needs an Apple silicon Mac.
 
 See [Sensitive data best practices](/security/sensitive-data) for the privacy implications of each setup.
 
@@ -142,6 +142,20 @@ Most custom model issues come from a mismatch between the API URL, the model ID,
 - TLS is required. HTTP-only endpoints won't connect
 
 If the error persists, email [enterprise@superwhisper.com](mailto:enterprise@superwhisper.com) with the provider, model ID, and the exact error message.
+
+## Shared vocabulary
+
+Share words and replacements with every member from the **Vocabulary** tab in your dashboard. Owners and Admins can manage it. Members see the list in their Mac app on 3.8.0 and later, in a read-only section of [Vocabulary](/get-started/interface-vocabulary#shared-by-your-organization).
+
+1. Type a word or phrase in **Add a word or phrase**.
+2. To make it a replacement, type the new text in **Replace with…**. Leave it empty to add a vocabulary word.
+3. Add the entry. It saves right away.
+
+- Click a row to edit it. Its menu also has **Edit** and **Delete**.
+- **Import CSV** replaces the whole list, so the dashboard asks first. The file must be smaller than 256 KB.
+- **Export** downloads the list as a CSV.
+
+Members get changes the next time their app restarts. A shared replacement wins over a member's own replacement for the same phrase.
 
 ## API tokens
 
