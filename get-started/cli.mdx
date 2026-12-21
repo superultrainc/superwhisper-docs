@@ -12,7 +12,9 @@ The `superwhisper` CLI gives you terminal access to your local transcription his
 />
 
 <Note>
-The CLI is available on macOS only. It reads the same local database as the app, and its commands run entirely on your device. If you connect an AI assistant over MCP, the transcripts it queries are sent to that assistant and handled under its own model and data settings.
+This standalone CLI and MCP server is available on macOS only. It reads the same local database as the app, and its commands run entirely on your device. If you connect an AI assistant over MCP, the transcripts it queries are sent to that assistant and handled under its own model and data settings.
+
+On Linux, the [Superwhisper for Linux](https://superwhisper.com/linux) desktop app ships with its own built-in `superwhisper` CLI (app and daemon control, `read`, `history`, `vocab`, `transcribe`, `settings --tui`, and `doctor`). Its commands differ from the ones on this page: search dictations with `superwhisper history search <text>`, and run `superwhisper help` for the full list. FTS5 `search`, `meetings`, and `mcp` are macOS only.
 </Note>
 
 ## Install
@@ -62,7 +64,7 @@ superwhisper transcribe ~/Downloads/note.m4a
 
 The app-control commands (`record`, `start`, `stop`, `switch`, `settings`, and `transcribe`) send a request to the running app, so Superwhisper must be open for them to work.
 
-Most commands accept `--json` for machine-readable output. Point the CLI at a non-default install with `--db <path>` (or `SUPERWHISPER_DB`) and `--settings <path>` (or `SUPERWHISPER_SETTINGS`).
+Most commands accept `--json` for machine-readable output. Point the CLI at a non-default install with `--db <path>` (or `SUPERWHISPER_DB`), `--settings <path>` (or `SUPERWHISPER_SETTINGS`), and `SUPERWHISPER_RECORDINGS` (for moved recordings used by `meetings`).
 
 ## MCP server
 
@@ -76,13 +78,17 @@ The server speaks MCP over stdio and exposes tools for search, history, reading 
 
 The easiest way to connect an AI app is from Superwhisper: open **Meeting settings → Agents** and turn on the app. See [Ask an agent about your meetings](/meetings/share#ask-an-agent-about-your-meetings).
 
-To connect from the terminal, run `mcp install` with the app's name: `claude-code`, `codex` (also used by the ChatGPT desktop app), `claude-desktop`, or `cursor`. It also installs a meetings skill that tells the agent how to use the meeting tools.
+To connect from the terminal, run `superwhisper mcp install` to auto-detect and configure every supported client it finds (skipping Claude Desktop if the extension bundle is already installed), or pass a specific app name: `claude-code`, `codex` (also used by the ChatGPT desktop app), `claude-desktop`, or `cursor`. It also installs a meetings skill that tells the agent how to use the meeting tools. Pass `--dry-run` to preview changes without writing anything.
 
 ```bash
-superwhisper mcp install claude-code
-superwhisper mcp status       # Show which apps are connected
-superwhisper mcp uninstall    # Remove Superwhisper from every app
+superwhisper mcp install              # Auto-detect and install for all found apps
+superwhisper mcp install claude-code  # Install for a specific app
+superwhisper mcp install --dry-run    # Preview changes without writing
+superwhisper mcp status               # Show detected MCP clients and status
+superwhisper mcp uninstall            # Remove Superwhisper from every app
 ```
+
+For Claude Desktop without the terminal, download the latest `superwhisper-*-macos.mcpb` bundle from the [releases page](https://github.com/superultrainc/superwhisper-cli-release/releases/latest) and double-click it, or drag it into the Claude Desktop window.
 
 To add it to another MCP client, use this configuration:
 
