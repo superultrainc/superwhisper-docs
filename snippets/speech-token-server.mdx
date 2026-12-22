@@ -1,0 +1,60 @@
+<CodeGroup>
+
+```ts TypeScript
+// Web-standard handler: Next.js route handlers, Hono, Bun, Deno, Cloudflare Workers.
+export async function POST(_request: Request): Promise<Response> {
+  // Check your own user session here. Anyone who can call this route can spend your credits.
+  const upstream = await fetch("https://api.superwhisper.com/dev/v1/tokens/ephemeral", {
+    method: "POST",
+    headers: {
+      Authorization: `Bearer ${process.env.SUPERWHISPER_API_KEY}`,
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify({
+      scope: "realtime",
+      model: "s2-realtime",
+      ttl_s: 60,
+      max_session_s: 1800,
+    }),
+  });
+  if (!upstream.ok) {
+    console.error("token mint failed", upstream.status, await upstream.text());
+    return Response.json({ error: "speech_unavailable" }, { status: 502 });
+  }
+  const { token, regions } = await upstream.json();
+  return Response.json({ token, ws_url: regions[0].ws_url });
+}
+```
+
+```python Python
+# FastAPI. Save as main.py, then run: uvicorn main:app
+import os
+
+import httpx
+from fastapi import FastAPI, HTTPException
+
+app = FastAPI()
+
+
+@app.post("/api/speech-token")
+async def speech_token() -> dict[str, str]:
+    # Check your own user session here. Anyone who can call this route can spend your credits.
+    async with httpx.AsyncClient(timeout=10) as client:
+        upstream = await client.post(
+            "https://api.superwhisper.com/dev/v1/tokens/ephemeral",
+            headers={"Authorization": f"Bearer {os.environ['SUPERWHISPER_API_KEY']}"},
+            json={
+                "scope": "realtime",
+                "model": "s2-realtime",
+                "ttl_s": 60,
+                "max_session_s": 1800,
+            },
+        )
+    if upstream.is_error:
+        print("token mint failed", upstream.status_code, upstream.text)
+        raise HTTPException(status_code=502, detail="speech_unavailable")
+    body = upstream.json()
+    return {"token": body["token"], "ws_url": body["regions"][0]["ws_url"]}
+```
+
+</CodeGroup>

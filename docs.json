@@ -189,6 +189,34 @@
         ]
       },
       {
+        "anchor": "Speech API",
+        "icon": "waveform-lines",
+        "groups": [
+          {
+            "group": "Get started",
+            "pages": [
+              "speech-api/overview",
+              "speech-api/quickstart"
+            ]
+          },
+          {
+            "group": "Guides",
+            "pages": [
+              "speech-api/authentication",
+              "speech-api/batch-transcription",
+              "speech-api/realtime-streaming"
+            ]
+          },
+          {
+            "group": "Reference",
+            "pages": [
+              "speech-api/models-and-pricing",
+              "speech-api/errors-and-limits"
+            ]
+          }
+        ]
+      },
+      {
         "anchor": "API Reference",
         "icon": "code",
         "hidden": true,

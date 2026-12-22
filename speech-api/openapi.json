@@ -1,0 +1,1832 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Superwhisper Speech API",
+    "version": "1.0.0",
+    "summary": "Speech to text over HTTP and WebSocket.",
+    "description": "Transcribe files, format text, mint browser-safe tokens, and manage keys. Live audio uses a WebSocket at wss://{us,eu,jp}.speech.superwhisper.com/v1/stream, documented at https://superwhisper.com/docs/speech-api/realtime-streaming.md."
+  },
+  "externalDocs": {
+    "description": "Speech API docs",
+    "url": "https://superwhisper.com/docs/speech-api/overview"
+  },
+  "servers": [
+    {
+      "url": "https://api.superwhisper.com",
+      "description": "Control plane"
+    }
+  ],
+  "security": [
+    {
+      "bearerAuth": []
+    }
+  ],
+  "tags": [
+    {
+      "name": "Speech",
+      "description": "Audio and text, on the speech hosts."
+    },
+    {
+      "name": "Tokens",
+      "description": "Short-lived browser tokens."
+    },
+    {
+      "name": "Catalog",
+      "description": "Models and rates."
+    },
+    {
+      "name": "Usage",
+      "description": "Usage and balance."
+    },
+    {
+      "name": "Keys",
+      "description": "API key management."
+    }
+  ],
+  "paths": {
+    "/v1/audio/transcriptions": {
+      "servers": [
+        {
+          "url": "https://speech.superwhisper.com",
+          "description": "Nearest healthy region"
+        },
+        {
+          "url": "https://us.speech.superwhisper.com",
+          "description": "US, Azure eastus2"
+        },
+        {
+          "url": "https://eu.speech.superwhisper.com",
+          "description": "EU, Azure swedencentral"
+        },
+        {
+          "url": "https://jp.speech.superwhisper.com",
+          "description": "Japan, Azure japaneast"
+        }
+      ],
+      "post": {
+        "operationId": "createTranscription",
+        "summary": "Transcribe a file",
+        "description": "Requires the `transcribe:batch` scope.",
+        "tags": [
+          "Speech"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/TranscriptionRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The transcript. Plain text when response_format is text.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Transcription"
+                }
+              },
+              "text/plain": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "402": {
+            "$ref": "#/components/responses/PaymentRequired"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "413": {
+            "$ref": "#/components/responses/TooLarge"
+          },
+          "429": {
+            "$ref": "#/components/responses/RateLimited"
+          },
+          "503": {
+            "$ref": "#/components/responses/Unavailable"
+          }
+        }
+      }
+    },
+    "/v1/format": {
+      "servers": [
+        {
+          "url": "https://speech.superwhisper.com",
+          "description": "Nearest healthy region"
+        },
+        {
+          "url": "https://us.speech.superwhisper.com",
+          "description": "US, Azure eastus2"
+        },
+        {
+          "url": "https://eu.speech.superwhisper.com",
+          "description": "EU, Azure swedencentral"
+        },
+        {
+          "url": "https://jp.speech.superwhisper.com",
+          "description": "Japan, Azure japaneast"
+        }
+      ],
+      "post": {
+        "operationId": "formatText",
+        "summary": "Format text",
+        "description": "Requires the `format:write` scope.",
+        "tags": [
+          "Speech"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/FormatRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The formatted text.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FormatResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "402": {
+            "$ref": "#/components/responses/PaymentRequired"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "429": {
+            "$ref": "#/components/responses/RateLimited"
+          },
+          "503": {
+            "$ref": "#/components/responses/Unavailable"
+          }
+        }
+      }
+    },
+    "/dev/v1/tokens/ephemeral": {
+      "post": {
+        "operationId": "createEphemeralToken",
+        "summary": "Mint an ephemeral token",
+        "description": "Requires the `tokens:ephemeral` scope.",
+        "tags": [
+          "Tokens"
+        ],
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/EphemeralTokenRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The token and the speech hosts it can use.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EphemeralToken"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "402": {
+            "$ref": "#/components/responses/PaymentRequired"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "429": {
+            "$ref": "#/components/responses/RateLimited"
+          },
+          "500": {
+            "$ref": "#/components/responses/InternalError"
+          }
+        }
+      }
+    },
+    "/dev/v1/models": {
+      "get": {
+        "operationId": "listModels",
+        "summary": "List models",
+        "description": "Requires the `models:read` scope.",
+        "tags": [
+          "Catalog"
+        ],
+        "parameters": [
+          {
+            "name": "runtime",
+            "in": "query",
+            "required": false,
+            "description": "Filter by where the model runs.",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "all",
+                "cloud",
+                "local"
+              ],
+              "default": "all"
+            }
+          },
+          {
+            "name": "include_non_commercial",
+            "in": "query",
+            "required": false,
+            "description": "Include models without a commercial license.",
+            "schema": {
+              "type": "boolean",
+              "default": false
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The model catalog.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ModelList"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "429": {
+            "$ref": "#/components/responses/RateLimited"
+          },
+          "500": {
+            "$ref": "#/components/responses/InternalError"
+          }
+        }
+      }
+    },
+    "/dev/v1/pricing": {
+      "get": {
+        "operationId": "getPricing",
+        "summary": "Read your rates",
+        "description": "Requires the `models:read` scope.",
+        "tags": [
+          "Catalog"
+        ],
+        "responses": {
+          "200": {
+            "description": "The rates for this account.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Pricing"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "429": {
+            "$ref": "#/components/responses/RateLimited"
+          },
+          "500": {
+            "$ref": "#/components/responses/InternalError"
+          }
+        }
+      }
+    },
+    "/dev/v1/usage": {
+      "get": {
+        "operationId": "getUsage",
+        "summary": "Read usage and balance",
+        "description": "Requires the `usage:read` scope.",
+        "tags": [
+          "Usage"
+        ],
+        "parameters": [
+          {
+            "name": "from",
+            "in": "query",
+            "required": false,
+            "description": "First day, UTC, included.",
+            "schema": {
+              "type": "string",
+              "format": "date"
+            }
+          },
+          {
+            "name": "to",
+            "in": "query",
+            "required": false,
+            "description": "Last day, UTC, included.",
+            "schema": {
+              "type": "string",
+              "format": "date"
+            }
+          },
+          {
+            "name": "project_id",
+            "in": "query",
+            "required": false,
+            "description": "Limit daily rows to one project.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "key_id",
+            "in": "query",
+            "required": false,
+            "description": "Limit daily rows to one key.",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Balance, spend, and daily usage.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Usage"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "429": {
+            "$ref": "#/components/responses/RateLimited"
+          },
+          "500": {
+            "$ref": "#/components/responses/InternalError"
+          }
+        }
+      }
+    },
+    "/dev/v1/keys": {
+      "get": {
+        "operationId": "listKeys",
+        "summary": "List keys",
+        "description": "Requires the `keys:manage` scope.",
+        "tags": [
+          "Keys"
+        ],
+        "parameters": [
+          {
+            "name": "project_id",
+            "in": "query",
+            "required": false,
+            "description": "Limit to one project.",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "All keys, newest first, including revoked keys.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiKeyList"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "429": {
+            "$ref": "#/components/responses/RateLimited"
+          },
+          "500": {
+            "$ref": "#/components/responses/InternalError"
+          }
+        }
+      },
+      "post": {
+        "operationId": "createKey",
+        "summary": "Create a key",
+        "description": "Requires the `keys:manage` scope.",
+        "tags": [
+          "Keys"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateKeyRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "The key. plaintext is returned once.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CreatedKey"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "429": {
+            "$ref": "#/components/responses/RateLimited"
+          },
+          "500": {
+            "$ref": "#/components/responses/InternalError"
+          }
+        }
+      }
+    },
+    "/dev/v1/keys/{id}/rotate": {
+      "post": {
+        "operationId": "rotateKey",
+        "summary": "Rotate a key",
+        "description": "Requires the `keys:manage` scope.",
+        "tags": [
+          "Keys"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "description": "Key id, dev_key_...",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RotateKeyRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The new key and the old one.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RotatedKey"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "429": {
+            "$ref": "#/components/responses/RateLimited"
+          },
+          "500": {
+            "$ref": "#/components/responses/InternalError"
+          }
+        }
+      }
+    },
+    "/dev/v1/keys/{id}": {
+      "delete": {
+        "operationId": "revokeKey",
+        "summary": "Revoke a key",
+        "description": "Requires the `keys:manage` scope.",
+        "tags": [
+          "Keys"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "description": "Key id, dev_key_...",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The key is revoked. Safe to repeat.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RevokedKey"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "429": {
+            "$ref": "#/components/responses/RateLimited"
+          },
+          "500": {
+            "$ref": "#/components/responses/InternalError"
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": {
+      "bearerAuth": {
+        "type": "http",
+        "scheme": "bearer",
+        "description": "An sk_sw_ secret key. Speech endpoints also accept a swk1 ephemeral token. The models and pricing endpoints also accept a pk_sw_ publishable key."
+      }
+    },
+    "responses": {
+      "BadRequest": {
+        "description": "invalid_request.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
+      },
+      "Unauthorized": {
+        "description": "invalid_api_key, key_revoked, or key_expired.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
+      },
+      "PaymentRequired": {
+        "description": "quota_exhausted: out of credits, or a monthly cap was reached.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
+      },
+      "Forbidden": {
+        "description": "insufficient_scope, publishable_key_not_allowed, region_not_allowed, model_not_allowed, or ip_not_allowed.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
+      },
+      "NotFound": {
+        "description": "not_found.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
+      },
+      "RateLimited": {
+        "description": "rate_limited. Wait for Retry-After seconds.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        },
+        "headers": {
+          "Retry-After": {
+            "description": "Seconds to wait.",
+            "schema": {
+              "type": "integer"
+            }
+          }
+        }
+      },
+      "InternalError": {
+        "description": "internal_error. Retry with backoff.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
+      },
+      "Unavailable": {
+        "description": "server_busy or internal_error. Retry with backoff.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        },
+        "headers": {
+          "Retry-After": {
+            "description": "Seconds to wait.",
+            "schema": {
+              "type": "integer"
+            }
+          }
+        }
+      },
+      "TooLarge": {
+        "description": "The audio is longer than 4 hours.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/DetailError"
+            }
+          }
+        }
+      }
+    },
+    "schemas": {
+      "Error": {
+        "type": "object",
+        "properties": {
+          "error": {
+            "type": "object",
+            "properties": {
+              "code": {
+                "type": "string",
+                "enum": [
+                  "invalid_api_key",
+                  "key_revoked",
+                  "key_expired",
+                  "insufficient_scope",
+                  "publishable_key_not_allowed",
+                  "region_not_allowed",
+                  "model_not_allowed",
+                  "ip_not_allowed",
+                  "quota_exhausted",
+                  "rate_limited",
+                  "invalid_request",
+                  "not_found",
+                  "internal_error",
+                  "server_busy"
+                ],
+                "description": "Stable error code. server_busy is returned by speech hosts only."
+              },
+              "message": {
+                "type": "string",
+                "description": "Human-readable text. The wording can change."
+              },
+              "request_id": {
+                "type": "string"
+              },
+              "retry_after_s": {
+                "type": [
+                  "number",
+                  "null"
+                ],
+                "description": "Seconds to wait before a retry, when known."
+              }
+            },
+            "required": [
+              "code",
+              "message"
+            ]
+          }
+        },
+        "required": [
+          "error"
+        ]
+      },
+      "DetailError": {
+        "type": "object",
+        "properties": {
+          "detail": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "detail"
+        ],
+        "description": "Returned only for audio over the length limit."
+      },
+      "Scope": {
+        "type": "string",
+        "enum": [
+          "transcribe:batch",
+          "transcribe:realtime",
+          "tokens:ephemeral",
+          "format:write",
+          "vocab:write",
+          "models:read",
+          "usage:read",
+          "keys:manage"
+        ]
+      },
+      "Region": {
+        "type": "string",
+        "enum": [
+          "us",
+          "eu",
+          "jp"
+        ]
+      },
+      "Sku": {
+        "type": "string",
+        "enum": [
+          "asr_batch_seconds",
+          "asr_realtime_seconds",
+          "format_requests",
+          "llm_tokens"
+        ]
+      },
+      "EphemeralTokenRequest": {
+        "type": "object",
+        "properties": {
+          "scope": {
+            "type": "string",
+            "enum": [
+              "realtime",
+              "batch",
+              "format",
+              "all"
+            ],
+            "default": "realtime",
+            "description": "What the token can do. The key must hold the matching scope."
+          },
+          "ttl_s": {
+            "type": "integer",
+            "minimum": 30,
+            "maximum": 900,
+            "default": 60,
+            "description": "Seconds the token can start new requests."
+          },
+          "max_session_s": {
+            "type": "integer",
+            "minimum": 10,
+            "maximum": 14400,
+            "default": 1800,
+            "description": "Longest stream the token allows. Lowered to the account limit."
+          },
+          "model": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128,
+            "description": "Locks the token to one model."
+          },
+          "region": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/Region"
+              }
+            ],
+            "description": "Puts this region first in regions. It does not block the others."
+          },
+          "end_user_id": {
+            "type": "string",
+            "maxLength": 128,
+            "description": "Accepted for your own tagging."
+          }
+        },
+        "required": []
+      },
+      "SpeechRegion": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "$ref": "#/components/schemas/Region"
+          },
+          "url": {
+            "type": "string",
+            "format": "uri"
+          },
+          "ws_url": {
+            "type": "string",
+            "format": "uri"
+          }
+        },
+        "required": [
+          "id",
+          "url",
+          "ws_url"
+        ]
+      },
+      "EphemeralToken": {
+        "type": "object",
+        "properties": {
+          "token": {
+            "type": "string",
+            "pattern": "^swk1\\.",
+            "description": "Signed token. Treat it as opaque."
+          },
+          "expires_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "ttl_s": {
+            "type": "integer"
+          },
+          "scope": {
+            "type": "string",
+            "enum": [
+              "realtime",
+              "batch",
+              "format",
+              "all"
+            ]
+          },
+          "max_session_s": {
+            "type": "integer"
+          },
+          "regions": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SpeechRegion"
+            },
+            "description": "Allowed regions, preferred or nearest first."
+          }
+        },
+        "required": [
+          "token",
+          "expires_at",
+          "ttl_s",
+          "scope",
+          "max_session_s",
+          "regions"
+        ]
+      },
+      "Model": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "family": {
+            "type": "string",
+            "enum": [
+              "cohere",
+              "superstream",
+              "s1_language",
+              "whisper",
+              "parakeet"
+            ]
+          },
+          "runtime": {
+            "type": "string",
+            "enum": [
+              "cloud",
+              "local",
+              "hybrid"
+            ]
+          },
+          "streaming": {
+            "type": "boolean"
+          },
+          "languages": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "spdx_license": {
+            "type": "string"
+          },
+          "commercial_ok": {
+            "type": "boolean"
+          },
+          "attribution_notice": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "size_bytes": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "sha256": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "download_url": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "family",
+          "runtime",
+          "streaming",
+          "languages",
+          "spdx_license",
+          "commercial_ok",
+          "attribution_notice",
+          "size_bytes",
+          "sha256",
+          "download_url"
+        ]
+      },
+      "ModelList": {
+        "type": "object",
+        "properties": {
+          "models": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Model"
+            }
+          }
+        },
+        "required": [
+          "models"
+        ]
+      },
+      "Pricing": {
+        "type": "object",
+        "properties": {
+          "currency": {
+            "type": "string",
+            "const": "usd"
+          },
+          "base_rates": {
+            "type": "object",
+            "properties": {
+              "asr_batch_seconds": {
+                "type": "number"
+              },
+              "asr_realtime_seconds": {
+                "type": "number"
+              },
+              "format_requests": {
+                "type": "number"
+              },
+              "llm_tokens": {
+                "type": "number"
+              }
+            },
+            "required": [
+              "asr_batch_seconds",
+              "asr_realtime_seconds",
+              "format_requests",
+              "llm_tokens"
+            ],
+            "description": "Microcents. 1 cent is 1,000,000 microcents. Price per unit in base_rate_units."
+          },
+          "stacked_addons": {
+            "type": "object",
+            "properties": {
+              "format": {
+                "type": "number"
+              },
+              "tone": {
+                "type": "number"
+              },
+              "vocab": {
+                "type": "number"
+              },
+              "context": {
+                "type": "number"
+              },
+              "diarize": {
+                "type": "number"
+              }
+            },
+            "required": [
+              "format",
+              "tone",
+              "vocab",
+              "context",
+              "diarize"
+            ],
+            "description": "Microcents. 1 cent is 1,000,000 microcents. Added to the audio rate, per second of audio."
+          },
+          "base_rate_units": {
+            "type": "object",
+            "properties": {
+              "asr_batch_seconds": {
+                "type": "string",
+                "const": "second"
+              },
+              "asr_realtime_seconds": {
+                "type": "string",
+                "const": "second"
+              },
+              "format_requests": {
+                "type": "string",
+                "const": "request"
+              },
+              "llm_tokens": {
+                "type": "string",
+                "const": "1000_tokens"
+              }
+            },
+            "required": [
+              "asr_batch_seconds",
+              "asr_realtime_seconds",
+              "format_requests",
+              "llm_tokens"
+            ]
+          }
+        },
+        "required": [
+          "currency",
+          "base_rates",
+          "stacked_addons",
+          "base_rate_units"
+        ]
+      },
+      "UsageRow": {
+        "type": "object",
+        "properties": {
+          "day": {
+            "type": "string",
+            "format": "date",
+            "description": "UTC."
+          },
+          "project_id": {
+            "type": "string"
+          },
+          "api_key_id": {
+            "type": "string"
+          },
+          "sku": {
+            "$ref": "#/components/schemas/Sku"
+          },
+          "audio_received_ms": {
+            "type": "integer"
+          },
+          "audio_processed_ms": {
+            "type": "integer"
+          },
+          "format_tokens": {
+            "type": "integer"
+          },
+          "requests": {
+            "type": "integer"
+          },
+          "cost_microcents": {
+            "type": "integer",
+            "description": "Microcents. 1 cent is 1,000,000 microcents."
+          }
+        },
+        "required": [
+          "day",
+          "project_id",
+          "api_key_id",
+          "sku",
+          "audio_received_ms",
+          "audio_processed_ms",
+          "format_tokens",
+          "requests",
+          "cost_microcents"
+        ]
+      },
+      "Usage": {
+        "type": "object",
+        "properties": {
+          "account_id": {
+            "type": "string"
+          },
+          "billing_mode": {
+            "type": "string",
+            "enum": [
+              "prepaid",
+              "postpaid"
+            ]
+          },
+          "balance_cents": {
+            "type": "integer",
+            "description": "0 for postpaid accounts."
+          },
+          "monthly_hard_cap_cents": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "tier": {
+            "type": "string",
+            "enum": [
+              "free",
+              "build",
+              "scale",
+              "enterprise"
+            ]
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "active",
+              "exhausted",
+              "suspended"
+            ]
+          },
+          "month_to_date_spend_cents": {
+            "type": "integer"
+          },
+          "wallet": {
+            "type": "object",
+            "properties": {
+              "auto_topup_enabled": {
+                "type": "boolean"
+              },
+              "auto_topup_threshold_cents": {
+                "type": "integer"
+              },
+              "auto_topup_amount_cents": {
+                "type": "integer"
+              }
+            },
+            "required": [
+              "auto_topup_enabled",
+              "auto_topup_threshold_cents",
+              "auto_topup_amount_cents"
+            ]
+          },
+          "free_credit": {
+            "type": "object",
+            "properties": {
+              "granted_cents": {
+                "type": "integer"
+              },
+              "remaining_cents": {
+                "type": "integer"
+              }
+            },
+            "required": [
+              "granted_cents",
+              "remaining_cents"
+            ]
+          },
+          "daily": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/UsageRow"
+            }
+          }
+        },
+        "required": [
+          "account_id",
+          "billing_mode",
+          "balance_cents",
+          "monthly_hard_cap_cents",
+          "tier",
+          "status",
+          "month_to_date_spend_cents",
+          "wallet",
+          "free_credit",
+          "daily"
+        ]
+      },
+      "ApiKey": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "project_id": {
+            "type": "string"
+          },
+          "key_group_id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "key_type": {
+            "type": "string",
+            "enum": [
+              "secret",
+              "publishable"
+            ]
+          },
+          "environment": {
+            "type": "string",
+            "enum": [
+              "live",
+              "test"
+            ]
+          },
+          "key_prefix": {
+            "type": "string"
+          },
+          "key_last4": {
+            "type": "string"
+          },
+          "scopes": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Scope"
+            }
+          },
+          "allowed_models": {
+            "type": [
+              "array",
+              "null"
+            ],
+            "items": {
+              "type": "string"
+            }
+          },
+          "allowed_regions": {
+            "type": [
+              "array",
+              "null"
+            ],
+            "items": {
+              "$ref": "#/components/schemas/Region"
+            }
+          },
+          "allowed_ips": {
+            "type": [
+              "array",
+              "null"
+            ],
+            "items": {
+              "type": "string"
+            }
+          },
+          "max_monthly_spend_cents": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "last_used_at": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
+          },
+          "expires_at": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
+          },
+          "revoked_at": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
+          },
+          "rotated_from_key_id": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "project_id",
+          "key_group_id",
+          "name",
+          "key_type",
+          "environment",
+          "key_prefix",
+          "key_last4",
+          "scopes",
+          "allowed_models",
+          "allowed_regions",
+          "allowed_ips",
+          "max_monthly_spend_cents",
+          "created_at",
+          "last_used_at",
+          "expires_at",
+          "revoked_at",
+          "rotated_from_key_id"
+        ]
+      },
+      "ApiKeyList": {
+        "type": "object",
+        "properties": {
+          "keys": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ApiKey"
+            }
+          }
+        },
+        "required": [
+          "keys"
+        ]
+      },
+      "CreateKeyRequest": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 100
+          },
+          "project_id": {
+            "type": "string",
+            "description": "Defaults to your oldest project."
+          },
+          "key_type": {
+            "type": "string",
+            "enum": [
+              "secret",
+              "publishable"
+            ],
+            "default": "secret"
+          },
+          "environment": {
+            "type": "string",
+            "enum": [
+              "live",
+              "test"
+            ],
+            "description": "Defaults to the calling key's environment."
+          },
+          "scopes": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Scope"
+            },
+            "description": "Defaults to the calling key's scopes for a secret key, and to models:read for a publishable key."
+          },
+          "allowed_models": {
+            "type": [
+              "array",
+              "null"
+            ],
+            "items": {
+              "type": "string"
+            }
+          },
+          "allowed_regions": {
+            "type": [
+              "array",
+              "null"
+            ],
+            "items": {
+              "$ref": "#/components/schemas/Region"
+            }
+          },
+          "allowed_ips": {
+            "type": [
+              "array",
+              "null"
+            ],
+            "items": {
+              "type": "string",
+              "description": "IPv4 address, IPv4 CIDR range, or IPv6 address."
+            }
+          },
+          "max_monthly_spend_cents": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 100
+          },
+          "expires_at": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time",
+            "description": "Must be in the future."
+          }
+        },
+        "required": [
+          "name"
+        ]
+      },
+      "CreatedKey": {
+        "type": "object",
+        "properties": {
+          "key": {
+            "$ref": "#/components/schemas/ApiKey"
+          },
+          "plaintext": {
+            "type": "string",
+            "description": "The full key. Returned once."
+          }
+        },
+        "required": [
+          "key",
+          "plaintext"
+        ]
+      },
+      "RotateKeyRequest": {
+        "type": "object",
+        "properties": {
+          "grace_seconds": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 2592000,
+            "default": 86400,
+            "description": "Seconds the old key keeps working. 0 revokes it now."
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 100
+          }
+        },
+        "required": []
+      },
+      "RotatedKey": {
+        "type": "object",
+        "properties": {
+          "new_key": {
+            "$ref": "#/components/schemas/ApiKey"
+          },
+          "plaintext": {
+            "type": "string",
+            "description": "The full new key. Returned once."
+          },
+          "previous_key": {
+            "$ref": "#/components/schemas/ApiKey"
+          }
+        },
+        "required": [
+          "new_key",
+          "plaintext",
+          "previous_key"
+        ]
+      },
+      "RevokedKey": {
+        "type": "object",
+        "properties": {
+          "revoked": {
+            "type": "boolean",
+            "const": true
+          },
+          "id": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "revoked",
+          "id"
+        ]
+      },
+      "TranscriptionRequest": {
+        "type": "object",
+        "properties": {
+          "file": {
+            "type": "string",
+            "contentMediaType": "application/octet-stream",
+            "description": "WAV, FLAC, MP3, or OGG audio, up to 4 hours."
+          },
+          "model": {
+            "type": "string",
+            "enum": [
+              "cohere-2b",
+              "cohere-0.5b"
+            ],
+            "default": "cohere-2b"
+          },
+          "language": {
+            "type": "string",
+            "default": "auto",
+            "description": "ISO 639-1 code, or auto."
+          },
+          "response_format": {
+            "type": "string",
+            "enum": [
+              "json",
+              "verbose_json",
+              "text"
+            ],
+            "default": "json"
+          },
+          "word_timestamps": {
+            "type": "boolean",
+            "default": false
+          },
+          "format": {
+            "type": "boolean",
+            "default": true,
+            "description": "false returns the raw transcript in text."
+          },
+          "mode": {
+            "type": "string",
+            "enum": [
+              "clean",
+              "message",
+              "email",
+              "note",
+              "code",
+              "verbatim"
+            ],
+            "default": "clean"
+          },
+          "vocabulary": {
+            "type": "string",
+            "description": "A JSON array of terms, encoded as a string.",
+            "examples": [
+              "[\"Superwhisper\",\"Kubernetes\"]"
+            ]
+          },
+          "prompt": {
+            "type": "string",
+            "description": "Text in the expected language and style. Guides the transcript and language detection."
+          },
+          "vad": {
+            "type": "boolean",
+            "default": true,
+            "description": "Detects speech and skips silence."
+          },
+          "diarize": {
+            "type": "boolean",
+            "default": false,
+            "description": "Accepted. Speaker labels are not returned yet."
+          },
+          "needle_ipa": {
+            "type": "string",
+            "description": "A JSON object that maps terms to IPA pronunciations, encoded as a string."
+          }
+        },
+        "required": [
+          "file"
+        ]
+      },
+      "Word": {
+        "type": "object",
+        "properties": {
+          "text": {
+            "type": "string"
+          },
+          "start": {
+            "type": "number",
+            "description": "Seconds."
+          },
+          "end": {
+            "type": "number",
+            "description": "Seconds."
+          },
+          "score": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1
+          }
+        },
+        "required": [
+          "text",
+          "start",
+          "end"
+        ]
+      },
+      "Transcription": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "text": {
+            "type": "string",
+            "description": "The transcript after formatting."
+          },
+          "raw_text": {
+            "type": "string"
+          },
+          "language": {
+            "type": "string"
+          },
+          "model": {
+            "type": "string"
+          },
+          "duration_ms": {
+            "type": "integer"
+          },
+          "processed_ms": {
+            "type": "integer"
+          },
+          "words": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Word"
+            },
+            "description": "Present with word_timestamps=true."
+          },
+          "usage": {
+            "type": "object",
+            "properties": {
+              "sku": {
+                "type": "string",
+                "const": "asr_batch_seconds"
+              },
+              "audio_received_ms": {
+                "type": "integer"
+              },
+              "audio_processed_ms": {
+                "type": "integer"
+              },
+              "billable_ms": {
+                "type": "integer",
+                "description": "Audio length, with a minimum of 1000."
+              }
+            },
+            "required": [
+              "sku",
+              "audio_received_ms",
+              "audio_processed_ms",
+              "billable_ms"
+            ]
+          },
+          "timings_ms": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "number"
+            }
+          }
+        },
+        "required": [
+          "id",
+          "text",
+          "raw_text",
+          "model",
+          "duration_ms",
+          "processed_ms",
+          "usage",
+          "timings_ms"
+        ]
+      },
+      "FormatRequest": {
+        "type": "object",
+        "properties": {
+          "text": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200000
+          },
+          "language": {
+            "type": "string",
+            "default": "en"
+          },
+          "mode": {
+            "type": "string",
+            "enum": [
+              "clean",
+              "message",
+              "email",
+              "note",
+              "code",
+              "verbatim"
+            ],
+            "default": "clean"
+          },
+          "tone": {
+            "type": "string",
+            "enum": [
+              "default",
+              "casual",
+              "professional",
+              "concise"
+            ],
+            "default": "default"
+          },
+          "use_llm": {
+            "type": "boolean",
+            "default": false,
+            "description": "Also rewrites the text with s1-language."
+          },
+          "vocabulary": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "required": [
+          "text"
+        ]
+      },
+      "FormatResponse": {
+        "type": "object",
+        "properties": {
+          "text": {
+            "type": "string"
+          },
+          "engine": {
+            "type": "string",
+            "enum": [
+              "superformat",
+              "superformat+s1-language"
+            ]
+          },
+          "duration_ms": {
+            "type": "number"
+          },
+          "llm_tokens": {
+            "type": "integer",
+            "description": "Input plus output tokens. Present when s1-language ran."
+          }
+        },
+        "required": [
+          "text",
+          "engine",
+          "duration_ms"
+        ]
+      }
+    }
+  }
+}

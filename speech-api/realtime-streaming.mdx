@@ -1,0 +1,242 @@
+---
+title: "Realtime streaming"
+description: "Stream 16 kHz PCM16 audio over a WebSocket and get text as people speak. Query parameters, every server frame, close codes, and full examples."
+---
+
+import SpeechBrowserStream from '/snippets/speech-browser-stream.mdx';
+
+Open a WebSocket, send audio, and read JSON frames with the transcript so far.
+
+```
+wss://{us,eu,jp}.speech.superwhisper.com/v1/stream?token=swk1...&model=s2-realtime&mode=clean&sample_rate=16000&codec=pcm16
+```
+
+## Session lifecycle
+
+1. **Connect.** Servers send `Authorization: Bearer <key or token>`. Browsers pass a [`swk1` token](/speech-api/authentication#ephemeral-tokens) as `?token=`.
+2. **Wait for `ready`.** The server sends it once it accepts the session.
+3. **Send audio** as binary messages. The server replies with `update` frames.
+4. **Send `{"type":"finish"}`** as a text message when the audio ends.
+5. **Read `final`.** The server then closes the socket with code `1000`.
+
+Closing the socket yourself skips step 5, and you lose the last words. Always send `finish` and wait for `final`.
+
+## Query parameters
+
+| Parameter | Default | Values |
+| --- | --- | --- |
+| `token` | None | A `swk1` token. Use it only where you cannot set the `Authorization` header |
+| `model` | `s2-realtime` | `s2-realtime` |
+| `mode` | None | `clean` returns the transcript as recognized. `message` also adds a `formatted` field to each frame |
+| `sample_rate` | `16000` | `16000`. The server always reads audio as 16 kHz, whatever you send here |
+| `codec` | `pcm16` | `pcm16`, or `opus` for raw Opus packets, one per message |
+| `language` | `auto` | An ISO 639-1 code such as `en`, or `auto` |
+| `channels` | `1` | `1` or `2` |
+| `format` | `true` | `false` turns off `formatted` |
+| `word_timestamps` | `true` | `true` or `false` |
+
+A value the server cannot use does not fail the connection: it falls back to the default. `ready` shows the settings in effect, and its `clamped` array names most parameters that were changed.
+
+## Audio format
+
+| Property | Value |
+| --- | --- |
+| Encoding | Signed 16-bit little-endian PCM, no WAV header |
+| Sample rate | 16,000 Hz |
+| Channels | 1 (mono) |
+| Message size | 100 to 200 ms: 3,200 to 6,400 bytes |
+| Speed | Real time, as it is recorded |
+
+One second of audio is 32,000 bytes. Do not push a recorded file as fast as you can: a session that gets too far ahead closes with `4413`. Use [batch transcription](/speech-api/batch-transcription) for files.
+
+## Messages you send
+
+| Message | Type | Effect |
+| --- | --- | --- |
+| Audio | Binary | Adds audio to the session |
+| `{"type":"vocabulary","terms":["Superwhisper"]}` | Text | Sets names and terms to spell correctly. Send it right after `ready` |
+| `{"type":"commit"}` | Text | Asks for a transcription pass now, without ending the session |
+| `{"type":"finish"}` | Text | Ends the audio. The server sends `final` and closes |
+
+## Frames you receive
+
+Every frame is a JSON object with a `type`. Ignore types and fields you do not know: the server sends more diagnostics than are listed here.
+
+### `ready`
+
+```json
+{
+  "type": "ready",
+  "session_id": "b7c2e1b83827498a95c810ebe63b34f1",
+  "model": "s2-realtime",
+  "sample_rate": 16000,
+  "codec": "pcm16",
+  "channels": 1,
+  "language": "auto",
+  "mode": "clean",
+  "word_timestamps": true,
+  "max_session_s": 1800.0,
+  "clamped": []
+}
+```
+
+`max_session_s` is the real limit for this session. Plan around this value, not the one you asked for.
+
+### `update`
+
+This is the partial result. The server sends one each time the transcript changes.
+
+```json
+{
+  "type": "update",
+  "confirmed": "Can we move",
+  "confirmed_delta": "move",
+  "tail": "the review",
+  "text": "Can we move the review",
+  "words": [{ "text": "move", "start": 0.61, "end": 0.84, "score": 0.991 }],
+  "audio_received_s": 1.4,
+  "audio_processed_s": 1.4
+}
+```
+
+| Field | Meaning |
+| --- | --- |
+| `text` | The whole transcript so far. Replace what you show. Do not append |
+| `confirmed` | The settled part of `text` |
+| `tail` | The part that can still change |
+| `confirmed_delta`, `words` | What settled since the last frame. `start` and `end` are in seconds |
+| `formatted` | `confirmed` after formatting. Present with `mode=message` |
+
+### `final`
+
+```json
+{
+  "type": "final",
+  "text": "Can we move the review to Tuesday",
+  "formatted": "Can we move the review to Tuesday.",
+  "words": [{ "text": "Can", "start": 0.12, "end": 0.3, "score": 0.994 }],
+  "audio_s": 2.4,
+  "audio_processed_s": 2.4
+}
+```
+
+`text` is always there and covers the whole session. `formatted` is there with `mode=message`. `llm_display` is there only when a language model also rewrote the text. Take the best one available:
+
+```js
+const text = frame.llm_display ?? frame.formatted ?? frame.text;
+```
+
+### `error`
+
+Two shapes exist. Read `message`, then fall back to `error`.
+
+```json
+{ "type": "error", "code": "quota_exhausted", "message": "Developer wallet balance exhausted", "retry_after_s": null }
+```
+
+```json
+{ "type": "error", "error": "malformed control frame" }
+```
+
+A malformed control message does not end the session. Any error that does is followed by a close.
+
+## Close codes
+
+A rejected connection is accepted, then closed. The close code is often all you get, so handle it in `onclose`.
+
+| Code | Reason | What to do |
+| --- | --- | --- |
+| `1000` | Finished after `final` | Nothing |
+| `1011` | Server error | Reconnect with backoff |
+| `1013` | `server_busy`, or the server is not ready | Reconnect with backoff, or try the next entry in `regions` |
+| `4400` | Bad Opus audio | Fix the encoder. Do not retry |
+| `4401` | Missing, invalid, expired, or revoked credential, or a publishable key | Mint a new token once. If that fails, check the key |
+| `4402` | `quota_exhausted` | Stop. Add credits or raise the cap |
+| `4403` | `insufficient_scope`, `region_not_allowed`, or `model_not_allowed` | Fix the key or token. Do not retry |
+| `4408` | Session reached `max_session_s`. `final` arrives first | Open a new session to continue |
+| `4413` | Audio arrived faster than it could be transcribed | Send at real-time speed |
+| `4429` | Concurrent stream limit reached | Close another stream, or wait and retry |
+
+## Session length
+
+The session ends at the lowest of these:
+
+| Limit | Value |
+| --- | --- |
+| `max_session_s` in your token request | 10 to 14,400 seconds, default 1,800 |
+| Your account limit | 7,200 seconds by default |
+| A standard stream | 3,600 seconds |
+
+A token can ask for up to 14,400 seconds, but a standard stream still ends after an hour. For longer recordings, start a new session on `4408` and join the transcripts.
+
+## Browser example
+
+Your page needs the `POST /api/speech-token` route from the [quickstart](/speech-api/quickstart#mint-a-token-on-your-server).
+
+<SpeechBrowserStream />
+
+If the browser refuses to connect a microphone to a 16 kHz `AudioContext`, create the context at its native rate and resample to 16 kHz before you send.
+
+## Node example
+
+This streams a file at real-time speed, which is useful for tests. It uses the `WebSocket` built into Node 22.
+
+```bash
+ffmpeg -i audio.wav -ac 1 -ar 16000 -f s16le audio.pcm
+```
+
+```js stream.mjs
+// Node 22 or later. Run: node stream.mjs
+import { readFile } from "node:fs/promises";
+import { setTimeout as sleep } from "node:timers/promises";
+
+const CHUNK_BYTES = 3200; // 100 ms of 16 kHz mono PCM16
+
+const minted = await fetch("https://api.superwhisper.com/dev/v1/tokens/ephemeral", {
+  method: "POST",
+  headers: {
+    Authorization: `Bearer ${process.env.SUPERWHISPER_API_KEY}`,
+    "Content-Type": "application/json",
+  },
+  body: JSON.stringify({ scope: "realtime", model: "s2-realtime" }),
+});
+if (!minted.ok) throw new Error(`${minted.status} ${await minted.text()}`);
+const { token, regions } = await minted.json();
+
+const pcm = await readFile("audio.pcm");
+const query = new URLSearchParams({
+  token,
+  model: "s2-realtime",
+  mode: "clean",
+  sample_rate: "16000",
+  codec: "pcm16",
+});
+const socket = new WebSocket(`${regions[0].ws_url}?${query}`);
+
+async function sendAudio() {
+  for (let offset = 0; offset < pcm.length; offset += CHUNK_BYTES) {
+    if (socket.readyState !== WebSocket.OPEN) return;
+    socket.send(pcm.subarray(offset, offset + CHUNK_BYTES));
+    await sleep(100);
+  }
+  socket.send(JSON.stringify({ type: "finish" }));
+}
+
+socket.onmessage = ({ data }) => {
+  const frame = JSON.parse(data);
+  if (frame.type === "ready") sendAudio();
+  else if (frame.type === "update") console.log("...", frame.text);
+  else if (frame.type === "final") console.log(frame.llm_display ?? frame.formatted ?? frame.text);
+  else if (frame.type === "error") console.error(frame.message ?? frame.error);
+};
+socket.onclose = ({ code, reason }) => {
+  if (code !== 1000) {
+    console.error(`closed: ${code} ${reason}`);
+    process.exitCode = 1;
+  }
+};
+```
+
+## Billing
+
+You pay for the audio you send, silence included, measured in milliseconds with no minimum. Time spent connected without sending audio is free. Stop sending when the user stops talking. See [rates](/speech-api/models-and-pricing#pricing).

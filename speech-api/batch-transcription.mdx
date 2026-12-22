@@ -1,0 +1,201 @@
+---
+title: "Batch transcription"
+description: "Transcribe an audio file with one multipart request. Request fields, word timestamps, vocabulary, formatting, the response schema, and billing."
+---
+
+Send a file, get text back in the same response. The request follows the shape of OpenAI's `/v1/audio/transcriptions`, with extra fields for formatting and vocabulary.
+
+```
+POST https://{us,eu,jp}.speech.superwhisper.com/v1/audio/transcriptions
+```
+
+Authenticate with an `sk_sw_` key that has `transcribe:batch`, or a `swk1` token with scope `batch` or `all`.
+
+## Example
+
+This request asks for word timestamps and supplies two product names:
+
+<CodeGroup>
+
+```bash curl
+curl "$SUPERWHISPER_SPEECH_URL/v1/audio/transcriptions" \
+  -H "Authorization: Bearer $SUPERWHISPER_API_KEY" \
+  -F file=@audio.wav \
+  -F model=cohere-2b \
+  -F language=en \
+  -F word_timestamps=true \
+  -F 'vocabulary=["Superwhisper","Kubernetes"]'
+```
+
+```ts TypeScript
+// Node 20 or later. Save as transcribe.mts, then run: npx tsx transcribe.mts
+import { readFile } from "node:fs/promises";
+
+const form = new FormData();
+form.append("file", new Blob([await readFile("audio.wav")]), "audio.wav");
+form.append("model", "cohere-2b");
+form.append("language", "en");
+form.append("word_timestamps", "true");
+form.append("vocabulary", JSON.stringify(["Superwhisper", "Kubernetes"]));
+
+const response = await fetch(`${process.env.SUPERWHISPER_SPEECH_URL}/v1/audio/transcriptions`, {
+  method: "POST",
+  headers: { Authorization: `Bearer ${process.env.SUPERWHISPER_API_KEY}` },
+  body: form,
+});
+if (!response.ok) throw new Error(`${response.status} ${await response.text()}`);
+
+const result = await response.json();
+console.log(result.text);
+for (const word of result.words ?? []) console.log(word.start, word.end, word.text);
+```
+
+```python Python
+# pip install httpx
+import json
+import os
+
+import httpx
+
+with open("audio.wav", "rb") as audio:
+    response = httpx.post(
+        f"{os.environ['SUPERWHISPER_SPEECH_URL']}/v1/audio/transcriptions",
+        headers={"Authorization": f"Bearer {os.environ['SUPERWHISPER_API_KEY']}"},
+        files={"file": audio},
+        data={
+            "model": "cohere-2b",
+            "language": "en",
+            "word_timestamps": "true",
+            "vocabulary": json.dumps(["Superwhisper", "Kubernetes"]),
+        },
+        timeout=600,
+    )
+response.raise_for_status()
+result = response.json()
+print(result["text"])
+for word in result.get("words", []):
+    print(word["start"], word["end"], word["text"])
+```
+
+</CodeGroup>
+
+## Request fields
+
+Send `multipart/form-data`. Only `file` is required.
+
+| Field | Type | Default | Meaning |
+| --- | --- | --- | --- |
+| `file` | File | Required | WAV, FLAC, MP3, or OGG (Opus or Vorbis). Up to 4 hours of audio |
+| `model` | String | `cohere-2b` | `cohere-2b` or `cohere-0.5b` |
+| `language` | String | `auto` | An ISO 639-1 code such as `en`, or `auto` to detect it |
+| `response_format` | `json`, `verbose_json`, `text` | `json` | `text` returns the transcript as plain text. The other two return the same JSON |
+| `word_timestamps` | Boolean | `false` | Adds `words` to the JSON response |
+| `format` | Boolean | `true` | `false` returns the raw transcript in `text` |
+| `mode` | `clean`, `message`, `email`, `note`, `code`, `verbatim` | `clean` | Formatting style. `verbatim` skips formatting |
+| `vocabulary` | String holding a JSON array | None | Names and terms to spell correctly |
+| `prompt` | String | None | Text in the expected language and style. Guides the transcript and language detection |
+| `vad` | Boolean | `true` | Detects speech and skips silence |
+| `diarize` | Boolean | `false` | Accepted, but speaker labels are not returned yet |
+| `needle_ipa` | String holding a JSON object | None | Pronunciations: `{"CoScribe": ["k oʊ s k ɹ aɪ b"]}` |
+
+Booleans accept `true` or `false`, `1` or `0`, `yes` or `no`, `on` or `off`.
+
+For M4A, MP4, WebM, or other containers, convert first:
+
+```bash
+ffmpeg -i input.m4a -ac 1 -ar 16000 audio.flac
+```
+
+Mono 16 kHz is the best upload format. Other rates and stereo are converted for you.
+
+## Response
+
+```json 200 OK
+{
+  "id": "tr_241db14d74c7492899bc1c92",
+  "text": "Deploy it to Kubernetes.",
+  "raw_text": "Deploy it to Kubernetes.",
+  "language": "en",
+  "model": "cohere-2b",
+  "duration_ms": 1650,
+  "processed_ms": 1410,
+  "words": [
+    { "text": "Deploy", "start": 0.12, "end": 0.48, "score": 0.982 },
+    { "text": "it", "start": 0.48, "end": 0.58, "score": 0.991 },
+    { "text": "to", "start": 0.58, "end": 0.7, "score": 0.988 },
+    { "text": "Kubernetes.", "start": 0.7, "end": 1.53, "score": 0.957 }
+  ],
+  "usage": {
+    "sku": "asr_batch_seconds",
+    "audio_received_ms": 1650,
+    "audio_processed_ms": 1410,
+    "billable_ms": 1650
+  },
+  "timings_ms": {
+    "vad": 5.8,
+    "asr": 71.26,
+    "vocab": 0.35,
+    "format": 0.22,
+    "total": 84.09
+  }
+}
+```
+
+| Field | Meaning |
+| --- | --- |
+| `text` | The transcript to use, after formatting |
+| `raw_text` | The transcript before formatting |
+| `language` | The language you sent or the one detected |
+| `duration_ms` | Length of the audio |
+| `processed_ms` | Length of the speech inside it |
+| `words` | Present with `word_timestamps=true`. `start` and `end` are in seconds, `score` is 0 to 1 |
+| `usage.billable_ms` | What this request costs you, in milliseconds of audio |
+| `timings_ms` | Server time per stage. Keys can change |
+
+Fields with no value are left out, not set to `null`. Silent audio returns `200` with an empty `text`.
+
+## Pick a region
+
+Use the region nearest your servers. `https://speech.superwhisper.com` picks one for you. Send the request to `eu.speech.superwhisper.com` to have the audio processed in the EU, and set `allowed_regions` on the key to `["eu"]` to enforce it.
+
+## Billing
+
+You pay for `usage.billable_ms`: the length of the audio, silence included, with a minimum of 1 second per request. A 0.4 second clip is billed as 1 second. Failed requests are free. See [rates](/speech-api/models-and-pricing#pricing).
+
+For many short clips, joining them into one file avoids the 1 second minimum.
+
+## Limits
+
+- Audio over 4 hours returns `413`. This body has the form `{"detail": "..."}`, without an `error` object.
+- A request must finish within 600 seconds. Set your client timeout to match.
+- Each request uses one of your [concurrent slots](/speech-api/errors-and-limits#account-limits) until it returns.
+
+## Format text you already have
+
+`POST /v1/format` cleans up text without any audio. The key needs `format:write`.
+
+```bash
+curl "$SUPERWHISPER_SPEECH_URL/v1/format" \
+  -H "Authorization: Bearer $SUPERWHISPER_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{"text":"Three things. First, book the room. Second, send the invite. Third, order lunch.","mode":"note"}'
+```
+
+```json 200 OK
+{
+  "text": "Three things:\n1. Book the room.\n2. Send the invite.\n3. Order lunch.",
+  "engine": "superformat",
+  "duration_ms": 1.07
+}
+```
+
+| Body field | Type | Default | Meaning |
+| --- | --- | --- | --- |
+| `text` | String, 1 to 200,000 characters | Required | The text to format |
+| `language` | String | `en` | Language of the text |
+| `mode` | `clean`, `message`, `email`, `note`, `code`, `verbatim` | `clean` | Formatting style |
+| `tone` | `default`, `casual`, `professional`, `concise` | `default` | Writing tone |
+| `use_llm` | Boolean | `false` | Also rewrites the text with `s1-language` |
+| `vocabulary` | Array of strings | None | Terms to spell correctly |
+
+Rule-based formatting is free. With `use_llm: true`, the response has `"engine": "superformat+s1-language"` and an `llm_tokens` count of input plus output tokens, billed at the [LLM token rate](/speech-api/models-and-pricing#pricing).

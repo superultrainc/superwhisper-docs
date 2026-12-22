@@ -1,0 +1,99 @@
+```js speech-stream.js
+// Collects microphone samples into 100 ms chunks of 16 kHz mono PCM16 (3,200 bytes).
+const WORKLET = `
+class Pcm16Chunker extends AudioWorkletProcessor {
+  constructor() {
+    super();
+    this.chunk = new Int16Array(1600);
+    this.length = 0;
+    this.port.onmessage = () => {
+      if (this.length > 0) this.port.postMessage(this.chunk.slice(0, this.length).buffer);
+      this.port.postMessage("flushed");
+      this.stopped = true;
+    };
+  }
+  process([input]) {
+    if (this.stopped) return false;
+    for (const sample of input[0] ?? []) {
+      this.chunk[this.length++] = Math.max(-1, Math.min(1, sample)) * 32767;
+      if (this.length === this.chunk.length) {
+        this.port.postMessage(this.chunk.slice().buffer);
+        this.length = 0;
+      }
+    }
+    return true;
+  }
+}
+registerProcessor("pcm16-chunker", Pcm16Chunker);
+`;
+
+export async function startStream({ onText, onError = console.error }) {
+  // Ask for the microphone first, so the permission prompt does not use up the token's 60 seconds.
+  const media = await navigator.mediaDevices.getUserMedia({ audio: { channelCount: 1 } });
+  const audio = new AudioContext({ sampleRate: 16000 });
+  const release = () => {
+    media.getTracks().forEach((track) => track.stop());
+    if (audio.state !== "closed") audio.close();
+  };
+
+  let socket;
+  let recorder;
+  try {
+    const moduleUrl = URL.createObjectURL(new Blob([WORKLET], { type: "text/javascript" }));
+    await audio.audioWorklet.addModule(moduleUrl);
+    URL.revokeObjectURL(moduleUrl);
+
+    const response = await fetch("/api/speech-token", { method: "POST" });
+    if (!response.ok) throw new Error(`token request failed: ${response.status}`);
+    const { token, ws_url } = await response.json();
+    const query = new URLSearchParams({
+      token,
+      model: "s2-realtime",
+      mode: "clean",
+      sample_rate: "16000",
+      codec: "pcm16",
+    });
+    socket = new WebSocket(`${ws_url}?${query}`);
+  } catch (error) {
+    release();
+    throw error;
+  }
+
+  const finalText = new Promise((resolve, reject) => {
+    let text = null;
+    socket.onmessage = ({ data }) => {
+      const frame = JSON.parse(data);
+      if (frame.type === "ready") {
+        recorder = new AudioWorkletNode(audio, "pcm16-chunker");
+        recorder.port.onmessage = ({ data: chunk }) => {
+          if (socket.readyState !== WebSocket.OPEN) return;
+          socket.send(chunk === "flushed" ? JSON.stringify({ type: "finish" }) : chunk);
+        };
+        audio.createMediaStreamSource(media).connect(recorder);
+      } else if (frame.type === "update") {
+        onText(frame.text); // the whole transcript so far: replace, do not append
+      } else if (frame.type === "final") {
+        text = frame.llm_display ?? frame.formatted ?? frame.text;
+        onText(text);
+      } else if (frame.type === "error") {
+        onError(frame.message ?? frame.error);
+      }
+    };
+    socket.onclose = ({ code, reason }) => {
+      release();
+      if (text !== null) resolve(text);
+      else reject(new Error(`stream closed: ${code} ${reason}`));
+    };
+  });
+  finalText.catch(onError);
+
+  return {
+    finalText,
+    stop() {
+      if (recorder) recorder.port.postMessage("flush");
+      else socket.close();
+      return finalText;
+    },
+  };
+}
+```
