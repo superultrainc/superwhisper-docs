@@ -96,7 +96,9 @@ Cursor is supported through the [Agents pane](#set-up) only; it has no manual in
 
 ## Manage or remove the plugin
 
-The plugin lives in each agent's own settings, so you manage it from the agent's side:
+On Mac 3.9.1 and later, you can remove the plugin from Superwhisper. Open **Settings → Advanced → Agents** and click **Uninstall** next to Claude Code, Codex, or Pi. This removes only the Superwhisper plugin. The agent itself stays installed.
+
+You can also manage the plugin from the agent's side:
 
 - **Claude Code**: run `/plugin` inside Claude Code to enable, disable, or uninstall the plugin. It's listed as `superwhisper@superwhisper`.
 
@@ -106,6 +108,8 @@ The plugin lives in each agent's own settings, so you manage it from the agent's
     alt="Claude Code plugin manager showing the superwhisper plugin with enable, update, and uninstall options"
   />
 
+- **Codex**: run `codex plugin remove superwhisper@superwhisper`.
+- **Pi**: run `pi uninstall npm:@superwhisper/pi`.
 - **OpenCode**: remove `@superwhisper/opencode` from `~/.config/opencode/opencode.json`.
 
 Disabling or removing the plugin only turns off the integration. The Superwhisper app itself is unaffected, and re-connecting reinstalls the plugin.
