@@ -49,12 +49,12 @@ On the WebSocket, errors arrive as [close codes](/speech-api/realtime-streaming#
 - **`404` `not_found`**. The key or project id does not exist on this account. List keys with `GET /dev/v1/keys` and use an id from there.
 - **`500`, `503` `internal_error`**. Something failed on our side. Retry with backoff. After 5 tries, contact support.
 
-Speech hosts can also return these:
+Speech requests can also return these codes in `error.code`.
 
-- **`503` `server_busy`**. The speech host is full or starting up, or batch formatting failed. Honor `Retry-After` when present and retry with backoff. If batch formatting failed, retrying without `formatting` can succeed.
-- **`503` `{"detail": "..."}`**. Batch diarization is unavailable. Retry with backoff or omit diarization if speaker labels are optional.
-- **`503` with `detail.failed_chunks`**. Part of the batch audio could not be transcribed. Retry the request with bounded backoff.
-- **`413` `{"detail": "..."}`**. The audio is longer than 4 hours. Split the file.
+- **`413` `invalid_request`**. The batch audio is longer than 4 hours. Split the file.
+- **`503` `server_busy`**. The service is full or starting up, transcription was incomplete, or batch diarization or formatting failed. Use bounded backoff and wait at least as long as `Retry-After` or `error.retry_after_s` specifies. If diarization or formatting failed and that feature is optional, you can retry without it.
+
+If a batch `503` occurs after speech recognition completes, such as when diarization or formatting fails, the completed audio duration is metered once for that request. A retry that completes speech recognition is billed for that pass too.
 
 ## Retries
 

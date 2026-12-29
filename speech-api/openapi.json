@@ -672,27 +672,18 @@
         }
       },
       "Unavailable": {
-        "description": "Speech service unavailable. Retry with backoff. Diarization failures may return a detail string. An incomplete transcription can return failed audio chunk indexes.",
+        "description": "server_busy if speech processing is unavailable or incomplete. Credential verification failures can return internal_error. Retry with backoff and wait at least as long as Retry-After or error.retry_after_s specifies.",
         "content": {
           "application/json": {
             "schema": {
-              "oneOf": [
-                {
-                  "$ref": "#/components/schemas/Error"
-                },
-                {
-                  "$ref": "#/components/schemas/DetailError"
-                },
-                {
-                  "$ref": "#/components/schemas/IncompleteTranscriptionError"
-                }
-              ]
+              "$ref": "#/components/schemas/Error"
             }
           }
         },
         "headers": {
           "Retry-After": {
-            "description": "Seconds to wait.",
+            "description": "Seconds to wait. The same value is in error.retry_after_s.",
+            "required": true,
             "schema": {
               "type": "integer"
             }
@@ -700,11 +691,11 @@
         }
       },
       "TooLarge": {
-        "description": "The audio is longer than 4 hours.",
+        "description": "invalid_request. The audio is longer than 4 hours. Split the file before retrying.",
         "content": {
           "application/json": {
             "schema": {
-              "$ref": "#/components/schemas/DetailError"
+              "$ref": "#/components/schemas/Error"
             }
           }
         }
@@ -761,18 +752,6 @@
         "required": [
           "error"
         ]
-      },
-      "DetailError": {
-        "type": "object",
-        "properties": {
-          "detail": {
-            "type": "string"
-          }
-        },
-        "required": [
-          "detail"
-        ],
-        "description": "Speech-host detail message, including audio-length and diarization errors."
       },
       "Scope": {
         "type": "string",
@@ -1745,16 +1724,28 @@
         "properties": {
           "term": {
             "type": "string",
-            "minLength": 1
+            "minLength": 1,
+            "maxLength": 128
           },
           "sounds_like": {
             "type": "array",
+            "maxItems": 10,
             "items": {
               "type": "string",
-              "minLength": 1
+              "minLength": 1,
+              "maxLength": 128
             }
           }
         }
+      },
+      "Vocabulary": {
+        "type": "array",
+        "default": [],
+        "maxItems": 2000,
+        "items": {
+          "$ref": "#/components/schemas/VocabItem"
+        },
+        "description": "Up to 2,000 terms and pronunciations combined. Count each term and each sounds_like hint separately. Each term accepts up to 10 hints across repeated items. Batch also counts generated spoken-letter pronunciations for acronyms."
       },
       "Formatting": {
         "description": "Omit key entirely for raw ASR transcript",
@@ -1804,7 +1795,8 @@
               },
               "prompt": {
                 "type": "string",
-                "minLength": 1
+                "minLength": 1,
+                "maxLength": 32768
               }
             }
           }
@@ -1826,11 +1818,7 @@
             "$ref": "#/components/schemas/Languages"
           },
           "vocabulary": {
-            "type": "array",
-            "default": [],
-            "items": {
-              "$ref": "#/components/schemas/VocabItem"
-            }
+            "$ref": "#/components/schemas/Vocabulary"
           },
           "diarize": {
             "type": "boolean",
@@ -1867,11 +1855,7 @@
             "$ref": "#/components/schemas/Languages"
           },
           "vocabulary": {
-            "type": "array",
-            "default": [],
-            "items": {
-              "$ref": "#/components/schemas/VocabItem"
-            }
+            "$ref": "#/components/schemas/Vocabulary"
           },
           "diarize": {
             "type": "boolean",
@@ -1899,11 +1883,7 @@
             "const": "vocabulary"
           },
           "vocabulary": {
-            "type": "array",
-            "default": [],
-            "items": {
-              "$ref": "#/components/schemas/VocabItem"
-            }
+            "$ref": "#/components/schemas/Vocabulary"
           }
         },
         "description": "Replace the session vocabulary after ready."
@@ -2049,11 +2029,7 @@
             "type": "string",
             "contentMediaType": "application/json",
             "contentSchema": {
-              "type": "array",
-              "default": [],
-              "items": {
-                "$ref": "#/components/schemas/VocabItem"
-              }
+              "$ref": "#/components/schemas/Vocabulary"
             },
             "examples": [
               "[{\"term\":\"CoScribe\",\"sounds_like\":[\"co scribe\"]}]"
@@ -2094,34 +2070,6 @@
               "true"
             ],
             "description": "JSON text in a single multipart field. See TranscribeRequest for the decoded word_timestamps value."
-          }
-        }
-      },
-      "IncompleteTranscriptionError": {
-        "type": "object",
-        "required": [
-          "detail"
-        ],
-        "properties": {
-          "detail": {
-            "type": "object",
-            "required": [
-              "error",
-              "failed_chunks"
-            ],
-            "properties": {
-              "error": {
-                "type": "string",
-                "const": "Incomplete transcription"
-              },
-              "failed_chunks": {
-                "type": "array",
-                "items": {
-                  "type": "integer",
-                  "minimum": 0
-                }
-              }
-            }
           }
         }
       }

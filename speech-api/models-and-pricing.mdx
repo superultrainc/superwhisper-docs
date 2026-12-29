@@ -58,6 +58,8 @@ Send `runtime=cloud`. Without it, the list also includes local models, which you
 
 Audio is metered in milliseconds, including silence. For each batch usage event, billing uses the greater of its audio duration or 1 second multiplied by its request count. A dollar is 100,000,000 microcents. Applied add-ons such as `format`, `tone`, `vocab` and `diarize` stack on the audio rate when their configured rate is nonzero.
 
+If a batch request returns `503` after speech recognition completes, the audio duration is metered once for that request. This can happen when diarization or formatting fails. A retry that completes speech recognition is billed for that pass too.
+
 ### Read your rates
 
 Rates may differ by account. The pricing request at the top of this page returns the rate card to use. This is an example response at the defaults:

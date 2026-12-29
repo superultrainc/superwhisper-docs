@@ -29,6 +29,6 @@ curl --fail-with-body --silent --show-error \
 Use `text` for the formatted batch transcript and `raw_text` for the original wording. In a live session, put the same formatting object in the [initial `config` frame](/speech-api/realtime-streaming#config-frame) and read the result from `final`.
 
 - **`clean`** accepts an optional `level` of `light` (default), `standard`, or `heavy` and an optional `tone` of `casual`, `semi-casual`, `balanced`, `semi-formal` (default), or `formal`.
-- **`custom`** requires a non-empty `prompt` string.
+- **`custom`** requires a non-empty `prompt` string of at most 32,768 characters in batch and realtime requests.
 
 Supply only the fields listed for the selected type. Leave the entire `formatting` field out for raw speech recognition. See [pricing](/speech-api/models-and-pricing#pricing) for usage charges.

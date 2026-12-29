@@ -48,6 +48,9 @@ socket.onmessage = async ({ data }) => {
   } else if (frame.type === "final") {
     gotFinal = true;
     console.log(frame.text);
+    if (frame.formatting_error === "formatting_failed") {
+      console.warn("Formatting failed. The transcript is unformatted.");
+    }
   } else if (frame.type === "error") {
     console.error(frame.code ?? "stream_error");
   }
@@ -90,10 +93,10 @@ Send `config` as the first text message after the socket opens. Send session opt
 - **`type`**. `config`. Required.
 - **`codec`**. `opus` or `pcm16`. Default: `opus`.
 - **`languages`**. Non-empty list of ISO 639-1 codes, or `["auto"]`. Default: `["auto"]`.
-- **`vocabulary`**. List of [vocabulary items](/speech-api/vocabulary). Default: `[]`.
+- **`vocabulary`**. List of [vocabulary items](/speech-api/vocabulary). Up to 2,000 terms and pronunciation hints combined, with up to 10 hints per term and 128 characters per term or hint. Default: `[]`.
 - **`diarize`**. Boolean. Enables `speakers` frames. Default: `false`.
 - **`word_timestamps`**. Boolean. Includes `words` in `final`. Default: `false`.
-- **`formatting`**. One [formatting object](/speech-api/formatting). Default: Raw transcript.
+- **`formatting`**. One [formatting object](/speech-api/formatting). A custom `prompt` can contain up to 32,768 characters. Default: Raw transcript.
 
 ## Send audio and finish
 
@@ -102,7 +105,7 @@ Wait for `ready` before sending audio. Its `max_session_s` is the effective sess
 - **`opus`**. One raw mono Opus packet per message. Pace messages to match the packet duration. Send packets without Ogg container headers.
 - **`pcm16`**. Signed 16-bit little-endian mono PCM at 16 kHz, without a WAV header. Send 100 to 200 ms per message (3,200 to 6,400 bytes) at real-time speed.
 
-Send `{"type":"vocabulary","vocabulary":[{"term":"CoScribe"}]}` as a text message after `ready` to replace the vocabulary mid-stream.
+Send `{"type":"vocabulary","vocabulary":[{"term":"CoScribe"}]}` as a text message after `ready` to replace the vocabulary mid-stream. The same vocabulary limits apply.
 
 End the session with the text message `{"type":"finish"}`. Wait for `final` before closing your client. The server closes a completed session with code `1000`.
 
@@ -153,9 +156,23 @@ Read the final transcript from `text` and the transcript before formatting from 
 }
 ```
 
+If formatting fails, `final` still arrives. Both `text` and `raw_text` contain the raw transcript, and `formatting_error` is `"formatting_failed"`. For a stream ended with `finish`, the server then closes normally with `1000`. Use the raw transcript and surface the formatting failure to your users.
+
+```json
+{
+  "type": "final",
+  "text": "Move the review to Tuesday",
+  "raw_text": "Move the review to Tuesday",
+  "language": "en",
+  "audio_s": 2.48,
+  "audio_processed_s": 2.31,
+  "formatting_error": "formatting_failed"
+}
+```
+
 ### Error
 
-An `error` frame may include a machine-readable `code`. Use it with the close code to decide how to recover. An initial `invalid_config` closes the stream with `4400`. A malformed control message after `ready` returns `invalid_request` and leaves the stream open. On `formatting_failed` the server closes with `1011` before sending `final`. Keep the last update as partial text. To recover, replay recorded audio with backoff or omit formatting if raw text is enough.
+An `error` frame may include a machine-readable `code`. Use it with the close code to decide how to recover. An initial `invalid_config` closes the stream with `4400`. A malformed control message after `ready` returns `invalid_request` and leaves the stream open.
 
 ```json
 {

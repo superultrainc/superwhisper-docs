@@ -47,8 +47,8 @@ Send `multipart/form-data` with one field per option. Serialize each array or ob
 
 - **`file`**. Ogg Opus recommended. WAV, FLAC, MP3 and Ogg Vorbis also accepted. Required.
 - **`languages`**. A non-empty list of ISO 639-1 language codes, or `["auto"]` for detection. Default: `["auto"]`.
-- **`vocabulary`**. Array of [vocabulary items](/speech-api/vocabulary). Default: `[]`.
-- **`formatting`**. One [formatting object](/speech-api/formatting). Default: Raw transcript.
+- **`vocabulary`**. Array of [vocabulary items](/speech-api/vocabulary). Up to 2,000 terms and pronunciations combined, including spoken-letter expansions. Each term can have up to 10 `sounds_like` entries. Each term or hint can contain up to 128 characters. Default: `[]`.
+- **`formatting`**. One [formatting object](/speech-api/formatting). A custom `prompt` can contain up to 32,768 characters. Default: Raw transcript.
 - **`diarize`**. Boolean. Adds `utterances`. Default: `false`.
 - **`word_timestamps`**. Boolean. Adds `words`. Default: `false`.
 
@@ -60,6 +60,32 @@ ffmpeg -i input.m4a -ac 1 -ar 16000 -c:a libopus audio.ogg
 
 ## Limits and billing
 
-The batch limit is 4 hours of audio and 600 seconds of processing time per request. Audio over 4 hours returns HTTP `413` with a `detail` field. Split it into shorter files. Each request holds one [concurrent slot](/speech-api/errors-and-limits#account-limits) on its speech host until it returns.
+The batch limit is 4 hours of audio and 600 seconds of processing time per request. Audio over 4 hours returns HTTP `413` with `error.code` set to `invalid_request`. Split it into shorter files. Each request holds one [concurrent slot](/speech-api/errors-and-limits#account-limits) on its speech host until it returns.
 
 Batch meters audio received, including silence. For each usage event, billing uses the greater of its audio duration or 1 second multiplied by its request count. Use [the rate card](/speech-api/models-and-pricing#read-your-rates) to estimate cost. See [errors and limits](/speech-api/errors-and-limits) for recovery steps.
+
+## Error responses
+
+Batch errors use the standard `error` object. For HTTP `413`, read `error.message` for the audio limit.
+
+```json 413 Content Too Large
+{
+  "error": {
+    "code": "invalid_request",
+    "message": "Audio is 14401.0s; this server accepts at most 14400s per request.",
+    "retry_after_s": null
+  }
+}
+```
+
+When the service cannot complete transcription, it returns HTTP `503` with `server_busy`. Wait at least the number of seconds in the `Retry-After` header or `error.retry_after_s` before retrying.
+
+```json 503 Service Unavailable
+{
+  "error": {
+    "code": "server_busy",
+    "message": "Incomplete transcription",
+    "retry_after_s": 2
+  }
+}
+```

@@ -15,6 +15,8 @@ curl --fail-with-body --silent --show-error \
 
 Each item has a non-empty `term` with the desired spelling. Add optional `sounds_like` strings for pronunciation hints. Write the hints as they sound in the spoken language. The server derives phonetic pronunciations from them.
 
+Each `term` and `sounds_like` string can contain up to 128 characters. A term can have up to 10 `sounds_like` entries, including hints supplied in repeated items for that term. Each vocabulary list can contain up to 2,000 terms and pronunciations combined. Count each term and each hint separately. Batch also counts generated spoken-letter pronunciations for acronyms.
+
 For live audio, include the same array in the [initial `config` frame](/speech-api/realtime-streaming#config-frame). To replace the list after the server sends `ready`, send a JSON text message:
 
 ```json
