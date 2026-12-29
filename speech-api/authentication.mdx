@@ -24,15 +24,17 @@ Test keys run on the same models, draw on the same credits, and are billed at th
 
 ## Scopes
 
+When you omit `scopes` for a secret key created without a parent key, such as in the Developer Console, the new key gets the scopes marked as default below.
+
 - **`transcribe:batch`**. `POST /v1/transcribe`. Included by default.
 - **`transcribe:realtime`**. `WSS /v1/stream`. Included by default.
 - **`tokens:ephemeral`**. `POST /dev/v1/tokens/ephemeral`. Included by default.
 - **`vocab:write`**. Reserved. No public endpoint needs it yet. Included by default.
 - **`models:read`**. `GET /dev/v1/models`, `GET /dev/v1/pricing`. Included by default.
 - **`usage:read`**. `GET /dev/v1/usage`. Included by default.
-- **`keys:manage`**. All `/dev/v1/keys` endpoints. Request this scope explicitly.
+- **`keys:manage`**. All `/dev/v1/keys` endpoints.
 
-A publishable key holds `models:read` and cannot hold any other scope.
+A publishable key defaults to `models:read` and cannot hold any other scope.
 
 ## Restrict a key
 
@@ -50,7 +52,7 @@ The global endpoint handles routing. If a region restriction blocks a request, u
 
 ## Manage keys
 
-Create and revoke keys in the [console](https://console.superwhisper.com), or over HTTP with a key that has `keys:manage`. New keys do not get that scope unless you ask for it.
+Create and revoke keys in the [console](https://console.superwhisper.com), or over HTTP with a key that has `keys:manage`. When you create a secret key over HTTP with an API key and omit `scopes`, the new key inherits all the calling key's scopes, including `keys:manage`. Always pass an explicit `scopes` list with only the permissions the new secret key needs.
 
 ### List keys
 
