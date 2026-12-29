@@ -1,0 +1,24 @@
+---
+title: "Vocabulary"
+description: "Supply preferred spellings and pronunciations for names and technical terms."
+---
+
+Send `vocabulary` to help speech recognition spell names and technical terms correctly.
+
+```bash
+curl --fail-with-body --silent --show-error \
+  "https://speech.superwhisper.com/v1/transcribe" \
+  -H "Authorization: Bearer $SUPERWHISPER_API_KEY" \
+  -F file=@audio.ogg \
+  -F 'vocabulary=[{"term":"Superwhisper"},{"term":"CoScribe","sounds_like":["co scribe"]}]'
+```
+
+Each item has a non-empty `term` with the desired spelling. Add optional `sounds_like` strings for pronunciation hints. Write the hints as they sound in the spoken language. The server derives phonetic pronunciations from them.
+
+For live audio, include the same array in the [initial `config` frame](/speech-api/realtime-streaming#config-frame). To replace the list after the server sends `ready`, send a JSON text message:
+
+```json
+{"type":"vocabulary","vocabulary":[{"term":"CoScribe","sounds_like":["co scribe"]}]}
+```
+
+Send an empty array to clear the list. The SDK handles deterministic text `replacements` on the client after transcription, using a map of original strings to replacements. Use vocabulary for recognition hints and replacements for exact substitutions in the returned text.

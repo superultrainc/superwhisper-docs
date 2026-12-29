@@ -2,6 +2,9 @@
   "$schema": "https://mintlify.com/docs.json",
   "theme": "mint",
   "name": "Superwhisper",
+  "api": {
+    "openapi": "speech-api/openapi.json"
+  },
   "integrations": {
     "ga4": {
       "measurementId": "G-MYXWDXVGEM"
@@ -204,7 +207,9 @@
             "pages": [
               "speech-api/authentication",
               "speech-api/batch-transcription",
-              "speech-api/realtime-streaming"
+              "speech-api/realtime-streaming",
+              "speech-api/formatting",
+              "speech-api/vocabulary"
             ]
           },
           {

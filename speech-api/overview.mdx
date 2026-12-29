@@ -1,67 +1,27 @@
 ---
 title: "Speech API overview"
 sidebarTitle: "Overview"
-description: "Transcribe files and stream live audio over plain HTTP and WebSocket. Base URLs, regions, models, and how the Speech API is put together."
+description: "Transcribe audio files over HTTP and stream live audio over WebSocket."
 ---
 
-The Speech API turns audio into text. Send a file over HTTP, or stream a microphone over a WebSocket. There is no SDK to install: every example uses `curl`, `fetch`, `httpx`, or a standard `WebSocket`.
+Send an Ogg Opus file to the global speech host and read the transcript from `text`.
 
 ```bash
-curl "https://us.speech.superwhisper.com/v1/audio/transcriptions" \
+curl --fail-with-body --silent --show-error \
+  "https://speech.superwhisper.com/v1/transcribe" \
   -H "Authorization: Bearer $SUPERWHISPER_API_KEY" \
-  -F file=@audio.wav \
-  -F model=cohere-2b
+  -F file=@audio.ogg
 ```
 
-<Tip>
-**Using a coding agent?** Give it [`https://superwhisper.com/docs/llms.txt`](https://superwhisper.com/docs/llms.txt). That one file holds the models, prices, limits, auth rules, and every error code. Each page here is also plain Markdown: add `.md` to its URL, such as `https://superwhisper.com/docs/speech-api/quickstart.md`. The OpenAPI 3.1 spec is at [`https://superwhisper.com/docs/speech-api/openapi.json`](https://superwhisper.com/docs/speech-api/openapi.json).
-</Tip>
-
-<CardGroup cols={2}>
-  <Card title="Quickstart" icon="rocket" href="/speech-api/quickstart">
-    Get your first transcript in two minutes.
-  </Card>
-  <Card title="Realtime streaming" icon="microphone" href="/speech-api/realtime-streaming">
-    Stream live audio and show text as people speak.
-  </Card>
-  <Card title="Models and pricing" icon="tag" href="/speech-api/models-and-pricing">
-    Pick a model and see what a minute costs.
-  </Card>
-  <Card title="Errors and limits" icon="triangle-exclamation" href="/speech-api/errors-and-limits">
-    Every error code, with the fix for each.
-  </Card>
-</CardGroup>
-
-## Two planes
-
-| Plane | Base URL | Use it for |
-| --- | --- | --- |
-| Control plane, on Cloudflare Workers | `https://api.superwhisper.com/dev/v1` | API keys, ephemeral tokens, the model catalog, prices, usage. JSON only |
-| Data plane, on dedicated GPU servers in three regions | `https://speech.superwhisper.com` | Audio and formatting. `https://` for files, `wss://` for live audio |
-
-Audio goes straight to the data plane. It never passes through the control plane.
-
-## Regions
-
-| Region | HTTP | WebSocket | Location |
-| --- | --- | --- | --- |
-| `us` | `https://us.speech.superwhisper.com` | `wss://us.speech.superwhisper.com/v1/stream` | Azure `eastus2` |
-| `eu` | `https://eu.speech.superwhisper.com` | `wss://eu.speech.superwhisper.com/v1/stream` | Azure `swedencentral` |
-| `jp` | `https://jp.speech.superwhisper.com` | `wss://jp.speech.superwhisper.com/v1/stream` | Azure `japaneast` |
-
-`https://speech.superwhisper.com` routes each request to a nearby healthy region. Use a regional host when audio must be processed in one region, and set `allowed_regions` on the [key](/speech-api/authentication#restrict-a-key) so other regions reject it.
+The JSON response contains the transcript in `text`. Create a key in the [Developer Console](https://console.superwhisper.com) and export it as `SUPERWHISPER_API_KEY` before running the request. Ogg Opus is recommended. The [batch guide](/speech-api/batch-transcription) lists the supported formats.
 
 ## Endpoints
 
-| Method | URL | What it does | Scope |
-| --- | --- | --- | --- |
-| `POST` | `https://{region}.speech.superwhisper.com/v1/audio/transcriptions` | [Transcribe a file](/speech-api/batch-transcription) | `transcribe:batch` |
-| `WSS` | `wss://{region}.speech.superwhisper.com/v1/stream` | [Stream live audio](/speech-api/realtime-streaming) | `transcribe:realtime` |
-| `POST` | `https://{region}.speech.superwhisper.com/v1/format` | [Format existing text](/speech-api/batch-transcription#format-text-you-already-have) | `format:write` |
-| `POST` | `https://api.superwhisper.com/dev/v1/tokens/ephemeral` | [Mint a browser-safe token](/speech-api/authentication#ephemeral-tokens) | `tokens:ephemeral` |
-| `GET` | `https://api.superwhisper.com/dev/v1/models` | [List models](/speech-api/models-and-pricing#list-models) | `models:read` |
-| `GET` | `https://api.superwhisper.com/dev/v1/pricing` | [Read your rates](/speech-api/models-and-pricing#read-your-rates) | `models:read` |
-| `GET` | `https://api.superwhisper.com/dev/v1/usage` | [Read usage and balance](/speech-api/models-and-pricing#read-usage-and-balance) | `usage:read` |
-| `GET`, `POST` | `https://api.superwhisper.com/dev/v1/keys` | [List and create keys](/speech-api/authentication#manage-keys) | `keys:manage` |
-| `POST` | `https://api.superwhisper.com/dev/v1/keys/{id}/rotate` | [Rotate a key](/speech-api/authentication#rotate-a-key) | `keys:manage` |
-| `DELETE` | `https://api.superwhisper.com/dev/v1/keys/{id}` | [Revoke a key](/speech-api/authentication#revoke-a-key) | `keys:manage` |
+- **POST** [`https://speech.superwhisper.com/v1/transcribe`](/speech-api/batch-transcription). Scope: `transcribe:batch`.
+- **WebSocket** [`wss://speech.superwhisper.com/v1/stream`](/speech-api/realtime-streaming). Scope: `transcribe:realtime`.
+
+The control plane at `https://api.superwhisper.com/dev/v1` handles [keys and tokens](/speech-api/authentication) and [models, rates and usage](/speech-api/models-and-pricing). Send audio directly to the speech host.
+
+## Docs for coding agents
+
+Start with [llms.txt](https://superwhisper.com/docs/llms.txt) for working requests, limits and error handling. Add `.md` to a page URL for Markdown, as in [quickstart.md](https://superwhisper.com/docs/speech-api/quickstart.md). The [OpenAPI 3.1 document](https://superwhisper.com/docs/speech-api/openapi.json) covers the HTTP endpoints and defines the WebSocket configuration payload.

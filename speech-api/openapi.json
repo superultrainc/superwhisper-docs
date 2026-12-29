@@ -4,7 +4,7 @@
     "title": "Superwhisper Speech API",
     "version": "1.0.0",
     "summary": "Speech to text over HTTP and WebSocket.",
-    "description": "Transcribe files, format text, mint browser-safe tokens, and manage keys. Live audio uses a WebSocket at wss://{us,eu,jp}.speech.superwhisper.com/v1/stream, documented at https://superwhisper.com/docs/speech-api/realtime-streaming.md."
+    "description": "Transcribe files, mint ephemeral tokens, and manage keys. For live audio, connect to wss://speech.superwhisper.com/v1/stream and send StreamConfigFrame first. See https://superwhisper.com/docs/speech-api/realtime-streaming.md for the WebSocket protocol."
   },
   "externalDocs": {
     "description": "Speech API docs",
@@ -12,8 +12,8 @@
   },
   "servers": [
     {
-      "url": "https://api.superwhisper.com",
-      "description": "Control plane"
+      "url": "https://speech.superwhisper.com",
+      "description": "Speech API"
     }
   ],
   "security": [
@@ -24,7 +24,7 @@
   "tags": [
     {
       "name": "Speech",
-      "description": "Audio and text, on the speech hosts."
+      "description": "Batch audio transcription."
     },
     {
       "name": "Tokens",
@@ -44,29 +44,11 @@
     }
   ],
   "paths": {
-    "/v1/audio/transcriptions": {
-      "servers": [
-        {
-          "url": "https://speech.superwhisper.com",
-          "description": "Nearest healthy region"
-        },
-        {
-          "url": "https://us.speech.superwhisper.com",
-          "description": "US, Azure eastus2"
-        },
-        {
-          "url": "https://eu.speech.superwhisper.com",
-          "description": "EU, Azure swedencentral"
-        },
-        {
-          "url": "https://jp.speech.superwhisper.com",
-          "description": "Japan, Azure japaneast"
-        }
-      ],
+    "/v1/transcribe": {
       "post": {
         "operationId": "createTranscription",
         "summary": "Transcribe a file",
-        "description": "Requires the `transcribe:batch` scope.",
+        "description": "Use an API key with transcribe:batch or an ephemeral token with batch or all access. Send languages, vocabulary, and formatting as JSON text in individual multipart fields.",
         "tags": [
           "Speech"
         ],
@@ -75,23 +57,35 @@
           "content": {
             "multipart/form-data": {
               "schema": {
-                "$ref": "#/components/schemas/TranscriptionRequest"
+                "$ref": "#/components/schemas/TranscribeMultipart"
+              },
+              "encoding": {
+                "languages": {
+                  "contentType": "text/plain"
+                },
+                "vocabulary": {
+                  "contentType": "text/plain"
+                },
+                "formatting": {
+                  "contentType": "text/plain"
+                },
+                "diarize": {
+                  "contentType": "text/plain"
+                },
+                "word_timestamps": {
+                  "contentType": "text/plain"
+                }
               }
             }
           }
         },
         "responses": {
           "200": {
-            "description": "The transcript. Plain text when response_format is text.",
+            "description": "The transcript. Utterances are included when diarize is true. Words are included when word_timestamps is true.",
             "content": {
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/Transcription"
-                }
-              },
-              "text/plain": {
-                "schema": {
-                  "type": "string"
                 }
               }
             }
@@ -110,74 +104,6 @@
           },
           "413": {
             "$ref": "#/components/responses/TooLarge"
-          },
-          "429": {
-            "$ref": "#/components/responses/RateLimited"
-          },
-          "503": {
-            "$ref": "#/components/responses/Unavailable"
-          }
-        }
-      }
-    },
-    "/v1/format": {
-      "servers": [
-        {
-          "url": "https://speech.superwhisper.com",
-          "description": "Nearest healthy region"
-        },
-        {
-          "url": "https://us.speech.superwhisper.com",
-          "description": "US, Azure eastus2"
-        },
-        {
-          "url": "https://eu.speech.superwhisper.com",
-          "description": "EU, Azure swedencentral"
-        },
-        {
-          "url": "https://jp.speech.superwhisper.com",
-          "description": "Japan, Azure japaneast"
-        }
-      ],
-      "post": {
-        "operationId": "formatText",
-        "summary": "Format text",
-        "description": "Requires the `format:write` scope.",
-        "tags": [
-          "Speech"
-        ],
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/FormatRequest"
-              }
-            }
-          }
-        },
-        "responses": {
-          "200": {
-            "description": "The formatted text.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/FormatResponse"
-                }
-              }
-            }
-          },
-          "400": {
-            "$ref": "#/components/responses/BadRequest"
-          },
-          "401": {
-            "$ref": "#/components/responses/Unauthorized"
-          },
-          "402": {
-            "$ref": "#/components/responses/PaymentRequired"
-          },
-          "403": {
-            "$ref": "#/components/responses/Forbidden"
           },
           "429": {
             "$ref": "#/components/responses/RateLimited"
@@ -208,7 +134,7 @@
         },
         "responses": {
           "200": {
-            "description": "The token and the speech hosts it can use.",
+            "description": "The token and the global speech endpoints.",
             "content": {
               "application/json": {
                 "schema": {
@@ -236,7 +162,13 @@
             "$ref": "#/components/responses/InternalError"
           }
         }
-      }
+      },
+      "servers": [
+        {
+          "url": "https://api.superwhisper.com",
+          "description": "Control plane"
+        }
+      ]
     },
     "/dev/v1/models": {
       "get": {
@@ -300,7 +232,13 @@
             "$ref": "#/components/responses/InternalError"
           }
         }
-      }
+      },
+      "servers": [
+        {
+          "url": "https://api.superwhisper.com",
+          "description": "Control plane"
+        }
+      ]
     },
     "/dev/v1/pricing": {
       "get": {
@@ -334,7 +272,13 @@
             "$ref": "#/components/responses/InternalError"
           }
         }
-      }
+      },
+      "servers": [
+        {
+          "url": "https://api.superwhisper.com",
+          "description": "Control plane"
+        }
+      ]
     },
     "/dev/v1/usage": {
       "get": {
@@ -411,7 +355,13 @@
             "$ref": "#/components/responses/InternalError"
           }
         }
-      }
+      },
+      "servers": [
+        {
+          "url": "https://api.superwhisper.com",
+          "description": "Control plane"
+        }
+      ]
     },
     "/dev/v1/keys": {
       "get": {
@@ -504,7 +454,13 @@
             "$ref": "#/components/responses/InternalError"
           }
         }
-      }
+      },
+      "servers": [
+        {
+          "url": "https://api.superwhisper.com",
+          "description": "Control plane"
+        }
+      ]
     },
     "/dev/v1/keys/{id}/rotate": {
       "post": {
@@ -565,7 +521,13 @@
             "$ref": "#/components/responses/InternalError"
           }
         }
-      }
+      },
+      "servers": [
+        {
+          "url": "https://api.superwhisper.com",
+          "description": "Control plane"
+        }
+      ]
     },
     "/dev/v1/keys/{id}": {
       "delete": {
@@ -613,7 +575,13 @@
             "$ref": "#/components/responses/InternalError"
           }
         }
-      }
+      },
+      "servers": [
+        {
+          "url": "https://api.superwhisper.com",
+          "description": "Control plane"
+        }
+      ]
     }
   },
   "components": {
@@ -704,11 +672,21 @@
         }
       },
       "Unavailable": {
-        "description": "server_busy or internal_error. Retry with backoff.",
+        "description": "Speech service unavailable. Retry with backoff. Diarization failures may return a detail string. An incomplete transcription can return failed audio chunk indexes.",
         "content": {
           "application/json": {
             "schema": {
-              "$ref": "#/components/schemas/Error"
+              "oneOf": [
+                {
+                  "$ref": "#/components/schemas/Error"
+                },
+                {
+                  "$ref": "#/components/schemas/DetailError"
+                },
+                {
+                  "$ref": "#/components/schemas/IncompleteTranscriptionError"
+                }
+              ]
             }
           }
         },
@@ -747,7 +725,6 @@
                   "key_expired",
                   "insufficient_scope",
                   "publishable_key_not_allowed",
-                  "region_not_allowed",
                   "model_not_allowed",
                   "ip_not_allowed",
                   "quota_exhausted",
@@ -755,7 +732,8 @@
                   "invalid_request",
                   "not_found",
                   "internal_error",
-                  "server_busy"
+                  "server_busy",
+                  "region_not_allowed"
                 ],
                 "description": "Stable error code. server_busy is returned by speech hosts only."
               },
@@ -794,7 +772,7 @@
         "required": [
           "detail"
         ],
-        "description": "Returned only for audio over the length limit."
+        "description": "Speech-host detail message, including audio-length and diarization errors."
       },
       "Scope": {
         "type": "string",
@@ -802,19 +780,10 @@
           "transcribe:batch",
           "transcribe:realtime",
           "tokens:ephemeral",
-          "format:write",
           "vocab:write",
           "models:read",
           "usage:read",
           "keys:manage"
-        ]
-      },
-      "Region": {
-        "type": "string",
-        "enum": [
-          "us",
-          "eu",
-          "jp"
         ]
       },
       "Sku": {
@@ -822,7 +791,6 @@
         "enum": [
           "asr_batch_seconds",
           "asr_realtime_seconds",
-          "format_requests",
           "llm_tokens"
         ]
       },
@@ -834,7 +802,6 @@
             "enum": [
               "realtime",
               "batch",
-              "format",
               "all"
             ],
             "default": "realtime",
@@ -853,49 +820,9 @@
             "maximum": 14400,
             "default": 1800,
             "description": "Longest stream the token allows. Lowered to the account limit."
-          },
-          "model": {
-            "type": "string",
-            "minLength": 1,
-            "maxLength": 128,
-            "description": "Locks the token to one model."
-          },
-          "region": {
-            "allOf": [
-              {
-                "$ref": "#/components/schemas/Region"
-              }
-            ],
-            "description": "Puts this region first in regions. It does not block the others."
-          },
-          "end_user_id": {
-            "type": "string",
-            "maxLength": 128,
-            "description": "Accepted for your own tagging."
           }
         },
         "required": []
-      },
-      "SpeechRegion": {
-        "type": "object",
-        "properties": {
-          "id": {
-            "$ref": "#/components/schemas/Region"
-          },
-          "url": {
-            "type": "string",
-            "format": "uri"
-          },
-          "ws_url": {
-            "type": "string",
-            "format": "uri"
-          }
-        },
-        "required": [
-          "id",
-          "url",
-          "ws_url"
-        ]
       },
       "EphemeralToken": {
         "type": "object",
@@ -917,19 +844,32 @@
             "enum": [
               "realtime",
               "batch",
-              "format",
               "all"
             ]
           },
           "max_session_s": {
             "type": "integer"
           },
-          "regions": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/SpeechRegion"
-            },
-            "description": "Allowed regions, preferred or nearest first."
+          "url": {
+            "type": "string",
+            "format": "uri",
+            "const": "https://speech.superwhisper.com"
+          },
+          "ws_url": {
+            "type": "string",
+            "format": "uri",
+            "const": "wss://speech.superwhisper.com/v1/stream"
+          },
+          "environment": {
+            "type": "string",
+            "enum": [
+              "live",
+              "test"
+            ]
+          },
+          "test_key_billing": {
+            "type": "string",
+            "const": "same_as_live"
           }
         },
         "required": [
@@ -938,7 +878,10 @@
           "ttl_s",
           "scope",
           "max_session_s",
-          "regions"
+          "url",
+          "ws_url",
+          "environment",
+          "test_key_billing"
         ]
       },
       "Model": {
@@ -1053,9 +996,6 @@
               "asr_realtime_seconds": {
                 "type": "number"
               },
-              "format_requests": {
-                "type": "number"
-              },
               "llm_tokens": {
                 "type": "number"
               }
@@ -1063,7 +1003,6 @@
             "required": [
               "asr_batch_seconds",
               "asr_realtime_seconds",
-              "format_requests",
               "llm_tokens"
             ],
             "description": "Microcents. 1 cent is 1,000,000 microcents. Price per unit in base_rate_units."
@@ -1107,10 +1046,6 @@
                 "type": "string",
                 "const": "second"
               },
-              "format_requests": {
-                "type": "string",
-                "const": "request"
-              },
               "llm_tokens": {
                 "type": "string",
                 "const": "1000_tokens"
@@ -1119,16 +1054,20 @@
             "required": [
               "asr_batch_seconds",
               "asr_realtime_seconds",
-              "format_requests",
               "llm_tokens"
             ]
+          },
+          "test_key_billing": {
+            "type": "string",
+            "const": "same_as_live"
           }
         },
         "required": [
           "currency",
           "base_rates",
           "stacked_addons",
-          "base_rate_units"
+          "base_rate_units",
+          "test_key_billing"
         ]
       },
       "UsageRow": {
@@ -1231,12 +1170,27 @@
               },
               "auto_topup_amount_cents": {
                 "type": "integer"
+              },
+              "auto_topup_available": {
+                "type": "boolean"
+              },
+              "auto_topup_status": {
+                "type": "string",
+                "enum": [
+                  "unavailable",
+                  "payment_method_required",
+                  "pending",
+                  "payment_failed",
+                  "ready"
+                ]
               }
             },
             "required": [
               "auto_topup_enabled",
               "auto_topup_threshold_cents",
-              "auto_topup_amount_cents"
+              "auto_topup_amount_cents",
+              "auto_topup_available",
+              "auto_topup_status"
             ]
           },
           "free_credit": {
@@ -1259,6 +1213,10 @@
             "items": {
               "$ref": "#/components/schemas/UsageRow"
             }
+          },
+          "test_key_billing": {
+            "type": "string",
+            "const": "same_as_live"
           }
         },
         "required": [
@@ -1271,7 +1229,8 @@
           "month_to_date_spend_cents",
           "wallet",
           "free_credit",
-          "daily"
+          "daily",
+          "test_key_billing"
         ]
       },
       "ApiKey": {
@@ -1324,15 +1283,6 @@
               "type": "string"
             }
           },
-          "allowed_regions": {
-            "type": [
-              "array",
-              "null"
-            ],
-            "items": {
-              "$ref": "#/components/schemas/Region"
-            }
-          },
           "allowed_ips": {
             "type": [
               "array",
@@ -1378,6 +1328,15 @@
               "string",
               "null"
             ]
+          },
+          "allowed_regions": {
+            "type": [
+              "array",
+              "null"
+            ],
+            "items": {
+              "$ref": "#/components/schemas/Region"
+            }
           }
         },
         "required": [
@@ -1391,14 +1350,14 @@
           "key_last4",
           "scopes",
           "allowed_models",
-          "allowed_regions",
           "allowed_ips",
           "max_monthly_spend_cents",
           "created_at",
           "last_used_at",
           "expires_at",
           "revoked_at",
-          "rotated_from_key_id"
+          "rotated_from_key_id",
+          "allowed_regions"
         ]
       },
       "ApiKeyList": {
@@ -1457,15 +1416,6 @@
             ],
             "items": {
               "type": "string"
-            }
-          },
-          "allowed_regions": {
-            "type": [
-              "array",
-              "null"
-            ],
-            "items": {
-              "$ref": "#/components/schemas/Region"
             }
           },
           "allowed_ips": {
@@ -1568,86 +1518,432 @@
           "id"
         ]
       },
-      "TranscriptionRequest": {
+      "Languages": {
+        "type": "array",
+        "minItems": 1,
+        "default": [
+          "auto"
+        ],
+        "items": {
+          "type": "string"
+        },
+        "description": "Non-empty ISO-639-1 list (e.g. [\"en\", \"es\"]) or [\"auto\"]",
+        "oneOf": [
+          {
+            "const": [
+              "auto"
+            ]
+          },
+          {
+            "items": {
+              "enum": [
+                "aa",
+                "ab",
+                "ae",
+                "af",
+                "ak",
+                "am",
+                "an",
+                "ar",
+                "as",
+                "av",
+                "ay",
+                "az",
+                "ba",
+                "be",
+                "bg",
+                "bh",
+                "bi",
+                "bm",
+                "bn",
+                "bo",
+                "br",
+                "bs",
+                "ca",
+                "ce",
+                "ch",
+                "co",
+                "cr",
+                "cs",
+                "cu",
+                "cv",
+                "cy",
+                "da",
+                "de",
+                "dv",
+                "dz",
+                "ee",
+                "el",
+                "en",
+                "eo",
+                "es",
+                "et",
+                "eu",
+                "fa",
+                "ff",
+                "fi",
+                "fj",
+                "fo",
+                "fr",
+                "fy",
+                "ga",
+                "gd",
+                "gl",
+                "gn",
+                "gu",
+                "gv",
+                "ha",
+                "he",
+                "hi",
+                "ho",
+                "hr",
+                "ht",
+                "hu",
+                "hy",
+                "hz",
+                "ia",
+                "id",
+                "ie",
+                "ig",
+                "ii",
+                "ik",
+                "io",
+                "is",
+                "it",
+                "iu",
+                "ja",
+                "jv",
+                "ka",
+                "kg",
+                "ki",
+                "kj",
+                "kk",
+                "kl",
+                "km",
+                "kn",
+                "ko",
+                "kr",
+                "ks",
+                "ku",
+                "kv",
+                "kw",
+                "ky",
+                "la",
+                "lb",
+                "lg",
+                "li",
+                "ln",
+                "lo",
+                "lt",
+                "lu",
+                "lv",
+                "mg",
+                "mh",
+                "mi",
+                "mk",
+                "ml",
+                "mn",
+                "mr",
+                "ms",
+                "mt",
+                "my",
+                "na",
+                "nb",
+                "nd",
+                "ne",
+                "ng",
+                "nl",
+                "nn",
+                "no",
+                "nr",
+                "nv",
+                "ny",
+                "oc",
+                "oj",
+                "om",
+                "or",
+                "os",
+                "pa",
+                "pi",
+                "pl",
+                "ps",
+                "pt",
+                "qu",
+                "rm",
+                "rn",
+                "ro",
+                "ru",
+                "rw",
+                "sa",
+                "sc",
+                "sd",
+                "se",
+                "sg",
+                "si",
+                "sk",
+                "sl",
+                "sm",
+                "sn",
+                "so",
+                "sq",
+                "sr",
+                "ss",
+                "st",
+                "su",
+                "sv",
+                "sw",
+                "ta",
+                "te",
+                "tg",
+                "th",
+                "ti",
+                "tk",
+                "tl",
+                "tn",
+                "to",
+                "tr",
+                "ts",
+                "tt",
+                "tw",
+                "ty",
+                "ug",
+                "uk",
+                "ur",
+                "uz",
+                "ve",
+                "vi",
+                "vo",
+                "wa",
+                "wo",
+                "xh",
+                "yi",
+                "yo",
+                "za",
+                "zh",
+                "zu"
+              ]
+            }
+          }
+        ]
+      },
+      "VocabItem": {
         "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "term"
+        ],
+        "properties": {
+          "term": {
+            "type": "string",
+            "minLength": 1
+          },
+          "sounds_like": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            }
+          }
+        }
+      },
+      "Formatting": {
+        "description": "Omit key entirely for raw ASR transcript",
+        "oneOf": [
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "type"
+            ],
+            "properties": {
+              "type": {
+                "const": "clean"
+              },
+              "level": {
+                "type": "string",
+                "enum": [
+                  "light",
+                  "standard",
+                  "heavy"
+                ],
+                "default": "light"
+              },
+              "tone": {
+                "type": "string",
+                "enum": [
+                  "casual",
+                  "semi-casual",
+                  "balanced",
+                  "semi-formal",
+                  "formal"
+                ],
+                "default": "semi-formal"
+              }
+            }
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "type",
+              "prompt"
+            ],
+            "properties": {
+              "type": {
+                "const": "custom"
+              },
+              "prompt": {
+                "type": "string",
+                "minLength": 1
+              }
+            }
+          }
+        ]
+      },
+      "TranscribeRequest": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "file"
+        ],
         "properties": {
           "file": {
             "type": "string",
-            "contentMediaType": "application/octet-stream",
-            "description": "WAV, FLAC, MP3, or OGG audio, up to 4 hours."
+            "contentEncoding": "binary",
+            "description": "Audio file. Ogg Opus (.ogg) is recommended."
           },
-          "model": {
-            "type": "string",
-            "enum": [
-              "cohere-2b",
-              "cohere-0.5b"
-            ],
-            "default": "cohere-2b"
+          "languages": {
+            "$ref": "#/components/schemas/Languages"
           },
-          "language": {
-            "type": "string",
-            "default": "auto",
-            "description": "ISO 639-1 code, or auto."
+          "vocabulary": {
+            "type": "array",
+            "default": [],
+            "items": {
+              "$ref": "#/components/schemas/VocabItem"
+            }
           },
-          "response_format": {
-            "type": "string",
-            "enum": [
-              "json",
-              "verbose_json",
-              "text"
-            ],
-            "default": "json"
+          "diarize": {
+            "type": "boolean",
+            "default": false
           },
           "word_timestamps": {
             "type": "boolean",
             "default": false
           },
-          "format": {
-            "type": "boolean",
-            "default": true,
-            "description": "false returns the raw transcript in text."
+          "formatting": {
+            "$ref": "#/components/schemas/Formatting"
+          }
+        }
+      },
+      "StreamConfigFrame": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "type"
+        ],
+        "properties": {
+          "type": {
+            "const": "config"
           },
-          "mode": {
+          "codec": {
             "type": "string",
             "enum": [
-              "clean",
-              "message",
-              "email",
-              "note",
-              "code",
-              "verbatim"
+              "opus",
+              "pcm16"
             ],
-            "default": "clean"
+            "default": "opus"
+          },
+          "languages": {
+            "$ref": "#/components/schemas/Languages"
           },
           "vocabulary": {
-            "type": "string",
-            "description": "A JSON array of terms, encoded as a string.",
-            "examples": [
-              "[\"Superwhisper\",\"Kubernetes\"]"
-            ]
-          },
-          "prompt": {
-            "type": "string",
-            "description": "Text in the expected language and style. Guides the transcript and language detection."
-          },
-          "vad": {
-            "type": "boolean",
-            "default": true,
-            "description": "Detects speech and skips silence."
+            "type": "array",
+            "default": [],
+            "items": {
+              "$ref": "#/components/schemas/VocabItem"
+            }
           },
           "diarize": {
             "type": "boolean",
-            "default": false,
-            "description": "Accepted. Speaker labels are not returned yet."
+            "default": false
           },
-          "needle_ipa": {
+          "word_timestamps": {
+            "type": "boolean",
+            "default": false
+          },
+          "formatting": {
+            "$ref": "#/components/schemas/Formatting"
+          }
+        },
+        "description": "Send this JSON text frame first, immediately after opening the WebSocket. Wait for ready before sending binary audio."
+      },
+      "StreamVocabularyFrame": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "type",
+          "vocabulary"
+        ],
+        "properties": {
+          "type": {
+            "const": "vocabulary"
+          },
+          "vocabulary": {
+            "type": "array",
+            "default": [],
+            "items": {
+              "$ref": "#/components/schemas/VocabItem"
+            }
+          }
+        },
+        "description": "Replace the session vocabulary after ready."
+      },
+      "Transcription": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "text": {
             "type": "string",
-            "description": "A JSON object that maps terms to IPA pronunciations, encoded as a string."
+            "description": "Final transcript, with formatting if requested."
+          },
+          "raw_text": {
+            "type": "string",
+            "description": "Transcript before formatting."
+          },
+          "language": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "duration_ms": {
+            "type": "integer"
+          },
+          "words": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Word"
+            },
+            "description": "Included when word_timestamps is true."
+          },
+          "utterances": {
+            "type": "array",
+            "description": "Speaker-labelled utterances. Included when diarize is true.",
+            "items": {
+              "$ref": "#/components/schemas/Utterance"
+            }
           }
         },
         "required": [
-          "file"
-        ]
+          "id",
+          "text",
+          "raw_text",
+          "language",
+          "duration_ms"
+        ],
+        "additionalProperties": false
       },
       "Word": {
         "type": "object",
@@ -1667,6 +1963,10 @@
             "type": "number",
             "minimum": 0,
             "maximum": 1
+          },
+          "speaker": {
+            "type": "string",
+            "description": "Speaker label when diarize is true."
           }
         },
         "required": [
@@ -1675,157 +1975,145 @@
           "end"
         ]
       },
-      "Transcription": {
+      "Utterance": {
         "type": "object",
+        "required": [
+          "speaker",
+          "start",
+          "end",
+          "text"
+        ],
         "properties": {
-          "id": {
-            "type": "string"
+          "speaker": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Speaker label when diarize is true."
+          },
+          "start": {
+            "type": "number",
+            "description": "Seconds."
+          },
+          "end": {
+            "type": "number",
+            "description": "Seconds."
           },
           "text": {
-            "type": "string",
-            "description": "The transcript after formatting."
-          },
-          "raw_text": {
             "type": "string"
-          },
-          "language": {
-            "type": "string"
-          },
-          "model": {
-            "type": "string"
-          },
-          "duration_ms": {
-            "type": "integer"
-          },
-          "processed_ms": {
-            "type": "integer"
-          },
-          "words": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/Word"
-            },
-            "description": "Present with word_timestamps=true."
-          },
-          "usage": {
-            "type": "object",
-            "properties": {
-              "sku": {
-                "type": "string",
-                "const": "asr_batch_seconds"
-              },
-              "audio_received_ms": {
-                "type": "integer"
-              },
-              "audio_processed_ms": {
-                "type": "integer"
-              },
-              "billable_ms": {
-                "type": "integer",
-                "description": "Audio length, with a minimum of 1000."
-              }
-            },
-            "required": [
-              "sku",
-              "audio_received_ms",
-              "audio_processed_ms",
-              "billable_ms"
-            ]
-          },
-          "timings_ms": {
-            "type": "object",
-            "additionalProperties": {
-              "type": "number"
-            }
           }
-        },
-        "required": [
-          "id",
-          "text",
-          "raw_text",
-          "model",
-          "duration_ms",
-          "processed_ms",
-          "usage",
-          "timings_ms"
+        }
+      },
+      "Region": {
+        "type": "string",
+        "enum": [
+          "us",
+          "eu",
+          "jp"
         ]
       },
-      "FormatRequest": {
+      "TranscribeMultipart": {
         "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "file"
+        ],
         "properties": {
-          "text": {
+          "file": {
             "type": "string",
-            "minLength": 1,
-            "maxLength": 200000
+            "format": "binary",
+            "description": "Audio file. Ogg Opus (.ogg) is recommended."
           },
-          "language": {
+          "languages": {
             "type": "string",
-            "default": "en"
-          },
-          "mode": {
-            "type": "string",
-            "enum": [
-              "clean",
-              "message",
-              "email",
-              "note",
-              "code",
-              "verbatim"
+            "contentMediaType": "application/json",
+            "contentSchema": {
+              "$ref": "#/components/schemas/Languages"
+            },
+            "examples": [
+              "[\"en\",\"es\"]"
             ],
-            "default": "clean"
-          },
-          "tone": {
-            "type": "string",
-            "enum": [
-              "default",
-              "casual",
-              "professional",
-              "concise"
-            ],
-            "default": "default"
-          },
-          "use_llm": {
-            "type": "boolean",
-            "default": false,
-            "description": "Also rewrites the text with s1-language."
+            "description": "JSON text in a single multipart field. See TranscribeRequest for the decoded languages value."
           },
           "vocabulary": {
-            "type": "array",
-            "items": {
-              "type": "string"
+            "type": "string",
+            "contentMediaType": "application/json",
+            "contentSchema": {
+              "type": "array",
+              "default": [],
+              "items": {
+                "$ref": "#/components/schemas/VocabItem"
+              }
+            },
+            "examples": [
+              "[{\"term\":\"CoScribe\",\"sounds_like\":[\"co scribe\"]}]"
+            ],
+            "description": "JSON text in a single multipart field. See TranscribeRequest for the decoded vocabulary value."
+          },
+          "formatting": {
+            "type": "string",
+            "contentMediaType": "application/json",
+            "contentSchema": {
+              "$ref": "#/components/schemas/Formatting"
+            },
+            "examples": [
+              "{\"type\":\"clean\",\"level\":\"standard\"}"
+            ],
+            "description": "JSON text in a single multipart field. See TranscribeRequest for the decoded formatting value."
+          },
+          "diarize": {
+            "type": "string",
+            "contentMediaType": "application/json",
+            "contentSchema": {
+              "type": "boolean",
+              "default": false
+            },
+            "examples": [
+              "true"
+            ],
+            "description": "JSON text in a single multipart field. See TranscribeRequest for the decoded diarize value."
+          },
+          "word_timestamps": {
+            "type": "string",
+            "contentMediaType": "application/json",
+            "contentSchema": {
+              "type": "boolean",
+              "default": false
+            },
+            "examples": [
+              "true"
+            ],
+            "description": "JSON text in a single multipart field. See TranscribeRequest for the decoded word_timestamps value."
+          }
+        }
+      },
+      "IncompleteTranscriptionError": {
+        "type": "object",
+        "required": [
+          "detail"
+        ],
+        "properties": {
+          "detail": {
+            "type": "object",
+            "required": [
+              "error",
+              "failed_chunks"
+            ],
+            "properties": {
+              "error": {
+                "type": "string",
+                "const": "Incomplete transcription"
+              },
+              "failed_chunks": {
+                "type": "array",
+                "items": {
+                  "type": "integer",
+                  "minimum": 0
+                }
+              }
             }
           }
-        },
-        "required": [
-          "text"
-        ]
-      },
-      "FormatResponse": {
-        "type": "object",
-        "properties": {
-          "text": {
-            "type": "string"
-          },
-          "engine": {
-            "type": "string",
-            "enum": [
-              "superformat",
-              "superformat+s1-language"
-            ]
-          },
-          "duration_ms": {
-            "type": "number"
-          },
-          "llm_tokens": {
-            "type": "integer",
-            "description": "Input plus output tokens. Present when s1-language ran."
-          }
-        },
-        "required": [
-          "text",
-          "engine",
-          "duration_ms"
-        ]
+        }
       }
     }
   }

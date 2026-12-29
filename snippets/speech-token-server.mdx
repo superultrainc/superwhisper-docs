@@ -1,60 +1,84 @@
 <CodeGroup>
 
 ```ts TypeScript
-// Web-standard handler: Next.js route handlers, Hono, Bun, Deno, Cloudflare Workers.
-export async function POST(_request: Request): Promise<Response> {
-  // Check your own user session here. Anyone who can call this route can spend your credits.
-  const upstream = await fetch("https://api.superwhisper.com/dev/v1/tokens/ephemeral", {
+// Call only from an authenticated, rate-limited server route.
+export async function mintSpeechToken() {
+  const response = await fetch("https://api.superwhisper.com/dev/v1/tokens/ephemeral", {
     method: "POST",
     headers: {
       Authorization: `Bearer ${process.env.SUPERWHISPER_API_KEY}`,
       "Content-Type": "application/json",
     },
-    body: JSON.stringify({
-      scope: "realtime",
-      model: "s2-realtime",
-      ttl_s: 60,
-      max_session_s: 1800,
-    }),
+    body: JSON.stringify({ scope: "realtime", ttl_s: 60 }),
   });
-  if (!upstream.ok) {
-    console.error("token mint failed", upstream.status, await upstream.text());
-    return Response.json({ error: "speech_unavailable" }, { status: 502 });
+  if (!response.ok) throw new TokenRequestError(response.status);
+  const { token, ws_url } = await response.json();
+  return { token, ws_url };
+}
+
+// Export the returned function as POST in your server route.
+export function createSpeechTokenHandler(
+  authorize: (request: Request) => Promise<boolean>,
+) {
+  return async (request: Request): Promise<Response> => {
+    if (!(await authorize(request))) return new Response(null, { status: 403 });
+    try {
+      return Response.json(await mintSpeechToken(), {
+        headers: { "Cache-Control": "no-store" },
+      });
+    } catch (error) {
+      return Response.json({ error: "speech_token_unavailable" }, {
+        status: error instanceof TokenRequestError && error.status === 402 ? 402 : 502,
+      });
+    }
+  };
+}
+
+class TokenRequestError extends Error {
+  constructor(readonly status: number) {
+    super(`Token request failed: ${status}`);
   }
-  const { token, regions } = await upstream.json();
-  return Response.json({ token, ws_url: regions[0].ws_url });
 }
 ```
 
 ```python Python
-# FastAPI. Save as main.py, then run: uvicorn main:app
+# pip install fastapi httpx
+from collections.abc import Awaitable, Callable
 import os
 
 import httpx
-from fastapi import FastAPI, HTTPException
+from fastapi import Request, Response
+from fastapi.responses import JSONResponse
 
-app = FastAPI()
 
-
-@app.post("/api/speech-token")
-async def speech_token() -> dict[str, str]:
-    # Check your own user session here. Anyone who can call this route can spend your credits.
+# Call only from an authenticated, rate-limited server route.
+async def mint_speech_token() -> dict[str, str]:
     async with httpx.AsyncClient(timeout=10) as client:
-        upstream = await client.post(
+        response = await client.post(
             "https://api.superwhisper.com/dev/v1/tokens/ephemeral",
             headers={"Authorization": f"Bearer {os.environ['SUPERWHISPER_API_KEY']}"},
-            json={
-                "scope": "realtime",
-                "model": "s2-realtime",
-                "ttl_s": 60,
-                "max_session_s": 1800,
-            },
+            json={"scope": "realtime", "ttl_s": 60},
         )
-    if upstream.is_error:
-        print("token mint failed", upstream.status_code, upstream.text)
-        raise HTTPException(status_code=502, detail="speech_unavailable")
-    body = upstream.json()
-    return {"token": body["token"], "ws_url": body["regions"][0]["ws_url"]}
+    response.raise_for_status()
+    body = response.json()
+    return {"token": body["token"], "ws_url": body["ws_url"]}
+
+
+# Register the returned handler for POST /api/speech-token in your app.
+def create_speech_token_handler(authorize: Callable[[Request], Awaitable[bool]]):
+    async def handler(request: Request) -> Response:
+        if not await authorize(request):
+            return Response(status_code=403)
+        try:
+            data = await mint_speech_token()
+        except httpx.HTTPStatusError as error:
+            status = 402 if error.response.status_code == 402 else 502
+            return JSONResponse({"error": "speech_token_unavailable"}, status_code=status)
+        except httpx.RequestError:
+            return JSONResponse({"error": "speech_token_unavailable"}, status_code=502)
+        return JSONResponse(data, headers={"Cache-Control": "no-store"})
+
+    return handler
 ```
 
 </CodeGroup>

@@ -27,33 +27,38 @@ class Pcm16Chunker extends AudioWorkletProcessor {
 registerProcessor("pcm16-chunker", Pcm16Chunker);
 `;
 
-export async function startStream({ onText, onError = console.error }) {
+export async function startStream({ onText, onLimit = () => {}, onError = console.error }) {
   // Ask for the microphone first, so the permission prompt does not use up the token's 60 seconds.
   const media = await navigator.mediaDevices.getUserMedia({ audio: { channelCount: 1 } });
-  const audio = new AudioContext({ sampleRate: 16000 });
+  let audio;
+  let released = false;
   const release = () => {
+    if (released) return;
+    released = true;
     media.getTracks().forEach((track) => track.stop());
-    if (audio.state !== "closed") audio.close();
+    if (audio && audio.state !== "closed") void audio.close().catch(onError);
   };
 
   let socket;
   let recorder;
+  let stopping = false;
   try {
+    audio = new AudioContext({ sampleRate: 16000 });
     const moduleUrl = URL.createObjectURL(new Blob([WORKLET], { type: "text/javascript" }));
-    await audio.audioWorklet.addModule(moduleUrl);
-    URL.revokeObjectURL(moduleUrl);
+    try {
+      await audio.audioWorklet.addModule(moduleUrl);
+    } finally {
+      URL.revokeObjectURL(moduleUrl);
+    }
+    await audio.resume();
 
     const response = await fetch("/api/speech-token", { method: "POST" });
     if (!response.ok) throw new Error(`token request failed: ${response.status}`);
     const { token, ws_url } = await response.json();
-    const query = new URLSearchParams({
-      token,
-      model: "s2-realtime",
-      mode: "clean",
-      sample_rate: "16000",
-      codec: "pcm16",
-    });
-    socket = new WebSocket(`${ws_url}?${query}`);
+    socket = new WebSocket(ws_url, ["bearer", token]);
+    socket.onopen = () => {
+      socket.send(JSON.stringify({ type: "config", codec: "pcm16" }));
+    };
   } catch (error) {
     release();
     throw error;
@@ -64,25 +69,38 @@ export async function startStream({ onText, onError = console.error }) {
     socket.onmessage = ({ data }) => {
       const frame = JSON.parse(data);
       if (frame.type === "ready") {
-        recorder = new AudioWorkletNode(audio, "pcm16-chunker");
-        recorder.port.onmessage = ({ data: chunk }) => {
-          if (socket.readyState !== WebSocket.OPEN) return;
-          socket.send(chunk === "flushed" ? JSON.stringify({ type: "finish" }) : chunk);
-        };
-        audio.createMediaStreamSource(media).connect(recorder);
+        if (stopping) {
+          release();
+          socket.send(JSON.stringify({ type: "finish" }));
+          return;
+        }
+        try {
+          recorder = new AudioWorkletNode(audio, "pcm16-chunker");
+          recorder.port.onmessage = ({ data: chunk }) => {
+            if (chunk === "flushed") release();
+            if (socket.readyState !== WebSocket.OPEN) return;
+            socket.send(chunk === "flushed" ? JSON.stringify({ type: "finish" }) : chunk);
+          };
+          audio.createMediaStreamSource(media).connect(recorder).connect(audio.destination);
+        } catch (error) {
+          release();
+          socket.close();
+          reject(error);
+        }
       } else if (frame.type === "update") {
         onText(frame.text); // the whole transcript so far: replace, do not append
       } else if (frame.type === "final") {
-        text = frame.llm_display ?? frame.formatted ?? frame.text;
+        text = frame.text;
         onText(text);
       } else if (frame.type === "error") {
-        onError(frame.message ?? frame.error);
+        onError(new Error(frame.code ?? "stream_error"));
       }
     };
     socket.onclose = ({ code, reason }) => {
       release();
+      if (code === 4408) onLimit();
       if (text !== null) resolve(text);
-      else reject(new Error(`stream closed: ${code} ${reason}`));
+      else reject(new Error(`Stream closed: ${code} ${code === 4403 ? reason : ""}`.trim()));
     };
   });
   finalText.catch(onError);
@@ -90,8 +108,11 @@ export async function startStream({ onText, onError = console.error }) {
   return {
     finalText,
     stop() {
-      if (recorder) recorder.port.postMessage("flush");
-      else socket.close();
+      if (!stopping) {
+        stopping = true;
+        if (recorder) recorder.port.postMessage("flush");
+        else release();
+      }
       return finalText;
     },
   };

@@ -1,57 +1,39 @@
 ---
 title: "Speech API quickstart"
 sidebarTitle: "Quickstart"
-description: "Create an API key, transcribe an audio file with curl, TypeScript, or Python, then stream live audio from a browser without exposing your key."
+description: "Transcribe your first file, then stream live audio with an ephemeral token."
 ---
 
 import SpeechTokenServer from '/snippets/speech-token-server.mdx';
 import SpeechBrowserStream from '/snippets/speech-browser-stream.mdx';
 
-Get your first transcript in two minutes. There is nothing to install for `curl` or TypeScript. Python needs `httpx`.
+Send an audio file to `POST /v1/transcribe` and read the transcript from `text`.
 
-## 1. Create an API key
-
-Create a secret key at [console.superwhisper.com](https://console.superwhisper.com). The full key is shown once. Then export it with the region closest to you:
-
-```bash
-export SUPERWHISPER_API_KEY="sk_sw_live_..."
-export SUPERWHISPER_SPEECH_URL="https://us.speech.superwhisper.com"   # or eu, jp
-```
-
-<Warning>
-`sk_sw_` keys belong on servers only. Never put one in a browser, a mobile app, or a repository. For browsers, use the token flow in [step 3](#3-stream-live-audio-from-a-browser).
-</Warning>
-
-## 2. Transcribe a file
-
-Use any WAV, FLAC, MP3, or OGG file.
+Create a secret key at [console.superwhisper.com](https://console.superwhisper.com) and export it as `SUPERWHISPER_API_KEY` on your server or in your local shell. The full key is shown once. Use an Ogg Opus file named `audio.ogg`.
 
 <CodeGroup>
 
 ```bash curl
-curl "$SUPERWHISPER_SPEECH_URL/v1/audio/transcriptions" \
+curl --fail-with-body --silent --show-error \
+  "https://speech.superwhisper.com/v1/transcribe" \
   -H "Authorization: Bearer $SUPERWHISPER_API_KEY" \
-  -F file=@audio.wav \
-  -F model=cohere-2b
+  -F file=@audio.ogg
 ```
 
 ```ts TypeScript
-// Node 20 or later. Save as transcribe.mts, then run: npx tsx transcribe.mts
+// Node 22 or later. Save as transcribe.mts and run: npx tsx transcribe.mts
 import { readFile } from "node:fs/promises";
 
 const form = new FormData();
-form.append("file", new Blob([await readFile("audio.wav")]), "audio.wav");
-form.append("model", "cohere-2b");
+form.append("file", new Blob([await readFile("audio.ogg")], { type: "audio/ogg" }), "audio.ogg");
 
-const response = await fetch(`${process.env.SUPERWHISPER_SPEECH_URL}/v1/audio/transcriptions`, {
+const response = await fetch("https://speech.superwhisper.com/v1/transcribe", {
   method: "POST",
   headers: { Authorization: `Bearer ${process.env.SUPERWHISPER_API_KEY}` },
   body: form,
 });
-if (!response.ok) throw new Error(`${response.status} ${await response.text()}`);
-
-const { text } = await response.json();
-console.log(text);
+if (!response.ok) throw new Error(`Transcription failed: ${response.status}`);
+console.log((await response.json()).text);
 ```
 
 ```python Python
@@ -60,12 +42,11 @@ import os
 
 import httpx
 
-with open("audio.wav", "rb") as audio:
+with open("audio.ogg", "rb") as audio:
     response = httpx.post(
-        f"{os.environ['SUPERWHISPER_SPEECH_URL']}/v1/audio/transcriptions",
+        "https://speech.superwhisper.com/v1/transcribe",
         headers={"Authorization": f"Bearer {os.environ['SUPERWHISPER_API_KEY']}"},
-        files={"file": audio},
-        data={"model": "cohere-2b"},
+        files={"file": ("audio.ogg", audio, "audio/ogg")},
         timeout=600,
     )
 response.raise_for_status()
@@ -74,128 +55,99 @@ print(response.json()["text"])
 
 </CodeGroup>
 
-The response is JSON. Your text, ids, and timings will differ:
-
 ```json 200 OK
 {
   "id": "tr_241db14d74c7492899bc1c92",
-  "text": "We grew 25 percent this quarter.",
-  "raw_text": "We grew twenty five percent this quarter.",
+  "text": "Move the review to Tuesday.",
+  "raw_text": "Move the review to Tuesday.",
   "language": "en",
-  "model": "cohere-2b",
-  "duration_ms": 2480,
-  "processed_ms": 2110,
-  "usage": {
-    "sku": "asr_batch_seconds",
-    "audio_received_ms": 2480,
-    "audio_processed_ms": 2110,
-    "billable_ms": 2480
-  },
-  "timings_ms": {
-    "vad": 6.12,
-    "asr": 84.4,
-    "vocab": 0.01,
-    "format": 0.41,
-    "total": 97.83
-  }
+  "duration_ms": 2480
 }
 ```
 
-Use `text`. It is `raw_text` after formatting, which here turned the spoken number into digits.
+Omit `formatting` to return the raw transcript in both text fields. See [batch options](/speech-api/batch-transcription#request-fields) for language hints, vocabulary, speaker labels and word timestamps. On failure, read the [error code](/speech-api/errors-and-limits#error-codes).
 
-If the call fails, the body names the problem:
+## Stream live audio from a browser
 
-```json 401 Unauthorized
-{
-  "error": {
-    "code": "invalid_api_key",
-    "message": "Invalid API key",
-    "retry_after_s": null
-  }
-}
-```
-
-[Errors and limits](/speech-api/errors-and-limits#error-codes) has the fix for every `code`.
-
-## 3. Stream live audio from a browser
-
-Your server trades its secret key for a short-lived `swk1` token. The browser opens the WebSocket with that token and never sees the key.
+Mint an ephemeral `swk1.` token on your server and return it with `ws_url` from your app's authenticated route. Keep the secret key on your server.
 
 ### Mint a token on your server
 
-Try the call first:
-
 ```bash
-curl -X POST "https://api.superwhisper.com/dev/v1/tokens/ephemeral" \
+curl --fail-with-body --silent --show-error \
+  "https://api.superwhisper.com/dev/v1/tokens/ephemeral" \
   -H "Authorization: Bearer $SUPERWHISPER_API_KEY" \
   -H "Content-Type: application/json" \
-  -d '{"scope":"realtime","model":"s2-realtime","ttl_s":60,"max_session_s":1800}'
+  -d '{"scope":"realtime","ttl_s":60,"max_session_s":1800}'
 ```
 
 ```json 200 OK
 {
-  "token": "swk1.eyJleHAiOjE3OTgwMjg4NjAsImxpYyI6IiIsImRldiI6ImRldl9hY2NfLi4uIn0.3q2-7wEXAMPLE",
-  "expires_at": "2026-12-23T12:01:00.000Z",
+  "token": "swk1.synthetic",
+  "expires_at": "2026-12-29T12:01:00.000Z",
   "ttl_s": 60,
   "scope": "realtime",
   "max_session_s": 1800,
-  "regions": [
-    {
-      "id": "us",
-      "url": "https://us.speech.superwhisper.com",
-      "ws_url": "wss://us.speech.superwhisper.com/v1/stream"
-    },
-    {
-      "id": "eu",
-      "url": "https://eu.speech.superwhisper.com",
-      "ws_url": "wss://eu.speech.superwhisper.com/v1/stream"
-    },
-    {
-      "id": "jp",
-      "url": "https://jp.speech.superwhisper.com",
-      "ws_url": "wss://jp.speech.superwhisper.com/v1/stream"
-    }
-  ]
+  "url": "https://speech.superwhisper.com",
+  "ws_url": "wss://speech.superwhisper.com/v1/stream",
+  "environment": "live",
+  "test_key_billing": "same_as_live"
 }
 ```
 
-`regions` is sorted nearest first, based on where the request came from. Here that is your server. If your users are elsewhere, send `"region": "eu"` (or `us`, `jp`) to put that region first.
-
-Then serve it to your own frontend at `POST /api/speech-token`:
+Mount the handler below at `POST /api/speech-token`. Pass your application's authentication and rate-limit check as `authorize`. It must return true only for a signed-in user who can start a stream.
 
 <SpeechTokenServer />
 
 ### Open the stream in the browser
 
+Save this as `speech-stream.js`. Run it on an HTTPS page or localhost so the browser can grant microphone access.
+
 <SpeechBrowserStream />
 
-Connect it to a button:
+Save this page beside `speech-stream.js`. Open it in your app after signing in, then select Start or Stop.
 
-```js
-import { startStream } from "./speech-stream.js";
+```html index.html
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<title>Speech API example</title>
+<button id="start">Start</button>
+<button id="stop" disabled>Stop</button>
+<p id="status" role="status"></p>
+<pre id="transcript" aria-live="polite"></pre>
+<script type="module">
+  import { startStream } from "./speech-stream.js";
 
-const output = document.querySelector("#transcript");
-const stream = await startStream({ onText: (text) => (output.textContent = text) });
-
-// Later, when the user clicks Stop:
-const text = await stream.stop();
+  const start = document.querySelector("#start");
+  const stop = document.querySelector("#stop");
+  const output = document.querySelector("#transcript");
+  const status = document.querySelector("#status");
+  start.onclick = async () => {
+    start.disabled = true;
+    output.textContent = "";
+    status.textContent = "";
+    try {
+      const stream = await startStream({
+        onText: text => { output.textContent = text; },
+        onLimit: () => { status.textContent = "Session time limit reached. Select Start to continue."; },
+        onError: error => { status.textContent = error.message; },
+      });
+      stop.disabled = false;
+      stop.onclick = () => {
+        stop.disabled = true;
+        stream.stop();
+      };
+      output.textContent = await stream.finalText;
+    } catch (error) {
+      status.textContent = error.message;
+    } finally {
+      start.disabled = false;
+      stop.disabled = true;
+    }
+  };
+</script>
+</html>
 ```
 
-Browsers allow microphone access only on `https://` pages and on `localhost`.
-
-## Next
-
-<CardGroup cols={2}>
-  <Card title="Authentication" icon="key" href="/speech-api/authentication">
-    Scope keys, rotate them, and set token limits.
-  </Card>
-  <Card title="Batch transcription" icon="file-audio" href="/speech-api/batch-transcription">
-    Word timestamps, vocabulary, formatting modes.
-  </Card>
-  <Card title="Realtime streaming" icon="microphone" href="/speech-api/realtime-streaming">
-    Every frame, close code, and a Node example.
-  </Card>
-  <Card title="Models and pricing" icon="tag" href="/speech-api/models-and-pricing">
-    Rates, credits, and spend caps.
-  </Card>
-</CardGroup>
+See [realtime streaming](/speech-api/realtime-streaming) for the wire protocol and close codes.

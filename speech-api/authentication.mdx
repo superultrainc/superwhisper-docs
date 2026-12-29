@@ -3,37 +3,34 @@ title: "Authentication"
 description: "API key types, scopes, and restrictions. Create, rotate, and revoke keys over HTTP, and mint short-lived tokens that are safe in a browser."
 ---
 
-Send your credential in the `Authorization` header on every request:
+Authenticate server calls with `Authorization: Bearer <credential>` and give browser clients short-lived tokens.
 
 ```bash
-Authorization: Bearer sk_sw_live_...
+curl --fail-with-body --silent --show-error \
+  "https://api.superwhisper.com/dev/v1/pricing" \
+  -H "Authorization: Bearer $SUPERWHISPER_API_KEY"
 ```
 
 ## Credentials
 
-| Prefix | Type | Where it can live | What it can do |
-| --- | --- | --- | --- |
-| `sk_sw_live_` | Secret key | Your servers | Everything its scopes allow |
-| `sk_sw_test_` | Secret key, test environment | Your servers, CI | The same as a live key. It cannot create live keys |
-| `pk_sw_live_`, `pk_sw_test_` | Publishable key | Anywhere | Read `GET /dev/v1/models` and `GET /dev/v1/pricing`. Nothing else |
-| `swk1.` | Ephemeral token | Browsers and apps | Speech hosts only, for 30 to 900 seconds |
+- **`sk_sw_live_`** is a server-only secret key. It can use any endpoint its scopes allow.
+- **`sk_sw_test_`** is a secret key for servers and test environments. It has the same access as a live key except when creating live keys.
+- **`pk_sw_live_`** and **`pk_sw_test_`** are publishable keys for `GET /dev/v1/models` and `GET /dev/v1/pricing`.
+- **`swk1.`** is an ephemeral token for speech requests from browsers and apps. It expires in 30 to 900 seconds.
 
 <Note>
-Test keys run on the same models, draw on the same credits, and are billed at the same rates as live keys. Use them to keep usage apart, not to get free calls.
+Test keys run on the same models, draw on the same credits, and are billed at the same rates as live keys. Use a test key to track test usage separately.
 </Note>
 
 ## Scopes
 
-| Scope | Allows | On new keys by default |
-| --- | --- | --- |
-| `transcribe:batch` | `POST /v1/audio/transcriptions` | Yes |
-| `transcribe:realtime` | `WSS /v1/stream` | Yes |
-| `tokens:ephemeral` | `POST /dev/v1/tokens/ephemeral` | Yes |
-| `format:write` | `POST /v1/format` | Yes |
-| `vocab:write` | Reserved. No public endpoint needs it yet | Yes |
-| `models:read` | `GET /dev/v1/models`, `GET /dev/v1/pricing` | Yes |
-| `usage:read` | `GET /dev/v1/usage` | Yes |
-| `keys:manage` | All `/dev/v1/keys` endpoints | No |
+- **`transcribe:batch`**. `POST /v1/transcribe`. Included by default.
+- **`transcribe:realtime`**. `WSS /v1/stream`. Included by default.
+- **`tokens:ephemeral`**. `POST /dev/v1/tokens/ephemeral`. Included by default.
+- **`vocab:write`**. Reserved. No public endpoint needs it yet. Included by default.
+- **`models:read`**. `GET /dev/v1/models`, `GET /dev/v1/pricing`. Included by default.
+- **`usage:read`**. `GET /dev/v1/usage`. Included by default.
+- **`keys:manage`**. All `/dev/v1/keys` endpoints. Request this scope explicitly.
 
 A publishable key holds `models:read` and cannot hold any other scope.
 
@@ -41,17 +38,12 @@ A publishable key holds `models:read` and cannot hold any other scope.
 
 Each limit is optional. `null` means no limit.
 
-| Field | Value | A blocked request returns |
-| --- | --- | --- |
-| `allowed_models` | Model ids, such as `["cohere-2b"]` | `403 model_not_allowed` |
-| `allowed_regions` | Any of `us`, `eu`, `jp` | `403 region_not_allowed` |
-| `allowed_ips` | IPv4 addresses, IPv4 CIDR ranges, IPv6 addresses | `403 ip_not_allowed` |
-| `max_monthly_spend_cents` | Whole cents, 100 or more | `402 quota_exhausted` |
-| `expires_at` | A future ISO 8601 time | `401 key_expired` |
+- **`allowed_models`**. Model ids, such as `["cohere-2b"]`. Returns `403 model_not_allowed` when blocked.
+- **`allowed_ips`**. IPv4 addresses, IPv4 CIDR ranges, IPv6 addresses. Returns `403 ip_not_allowed` when blocked.
+- **`max_monthly_spend_cents`**. Whole cents, 100 or more. Returns `402 quota_exhausted` when blocked.
+- **`expires_at`**. A future ISO 8601 time. Returns `401 key_expired` when blocked.
 
-<Warning>
-`allowed_ips` and `max_monthly_spend_cents` are checked by the control plane, `https://api.superwhisper.com/dev/v1`. `max_monthly_spend_cents` is checked when the key mints an ephemeral token. The speech hosts check neither one when you send them the secret key directly. To stop all spending at a limit, set the account-level [monthly hard cap](/speech-api/models-and-pricing#monthly-hard-cap).
-</Warning>
+The speech host checks spend limits and client IP restrictions for direct secret-key requests. Token minting and fresh key checks return `402 quota_exhausted` when the key reaches its cap. After a usage update, a speech host can also report that the key is revoked. Check the cap if an existing token returns `401 key_revoked` or closes with `4401`. A cached denial can persist after the cap changes. A region restriction inherited from a key can cause `403 region_not_allowed`. The global endpoint handles routing, so use a key without that restriction if the request is blocked.
 
 ## Manage keys
 
@@ -76,7 +68,6 @@ curl -X POST "https://api.superwhisper.com/dev/v1/keys" \
     "name": "batch-worker",
     "scopes": ["transcribe:batch"],
     "allowed_models": ["cohere-2b"],
-    "allowed_regions": ["eu"],
     "max_monthly_spend_cents": 5000
   }'
 ```
@@ -94,7 +85,7 @@ curl -X POST "https://api.superwhisper.com/dev/v1/keys" \
     "key_last4": "x7Qd",
     "scopes": ["transcribe:batch"],
     "allowed_models": ["cohere-2b"],
-    "allowed_regions": ["eu"],
+    "allowed_regions": null,
     "allowed_ips": null,
     "max_monthly_spend_cents": 5000,
     "created_at": "2026-12-23T12:00:00.000Z",
@@ -109,20 +100,20 @@ curl -X POST "https://api.superwhisper.com/dev/v1/keys" \
 
 Store `plaintext` now. It is never returned again.
 
-| Body field | Type | Default |
-| --- | --- | --- |
-| `name` | String, 1 to 100 characters | Required |
-| `project_id` | String | Your oldest project |
-| `key_type` | `secret` or `publishable` | `secret` |
-| `environment` | `live` or `test` | The calling key's environment |
-| `scopes` | Array of scopes | The calling key's scopes. `["models:read"]` for a publishable key |
-| `allowed_models`, `allowed_regions`, `allowed_ips` | Array or `null` | The calling key's limits |
-| `max_monthly_spend_cents` | Integer or `null` | The calling key's limit |
-| `expires_at` | ISO 8601 string or `null` | `null` |
+- **`name`**. String, 1 to 100 characters. Required.
+- **`project_id`**. String. Default: Your oldest project.
+- **`key_type`**. `secret` or `publishable`. Default: `secret`.
+- **`environment`**. `live` or `test`. Default: The calling key's environment.
+- **`scopes`**. Array of scopes. Default: The calling key's scopes. `["models:read"]` for a publishable key.
+- **`allowed_models`, `allowed_ips`**. Array or `null`. Default: The calling key's limits.
+- **`max_monthly_spend_cents`**. Integer or `null`. Default: The calling key's limit.
+- **`expires_at`**. ISO 8601 string or `null`. Default: `null`.
 
 A key can only create keys with the same access or less. Because `scopes` defaults to the calling key's scopes, always send `scopes`, or the new key can manage keys too.
 
 ### Rotate a key
+
+Set `KEY_ID` to the id returned by [List keys](#list-keys).
 
 Rotation creates a new secret with the same scopes and limits. The old key keeps working for `grace_seconds`, so you can deploy the new one without downtime.
 
@@ -135,14 +126,14 @@ curl -X POST "https://api.superwhisper.com/dev/v1/keys/$KEY_ID/rotate" \
 
 The response is `{ "new_key": {...}, "plaintext": "sk_sw_live_...", "previous_key": {...} }`. `previous_key.expires_at` shows when the old key stops.
 
-| Body field | Type | Default |
-| --- | --- | --- |
-| `grace_seconds` | Integer, 0 to 2592000 (30 days). `0` revokes the old key now | `86400` (24 hours) |
-| `name` | String, 1 to 100 characters | The old key's name |
+- **`grace_seconds`**. Integer, 0 to 2592000 (30 days). `0` revokes the old key now. Default: `86400` (24 hours).
+- **`name`**. String, 1 to 100 characters. Default: The old key's name.
 
 The new key has no `expires_at`, even if the old one did.
 
 ### Revoke a key
+
+Set `KEY_ID` to the id of the key to revoke.
 
 ```bash
 curl -X DELETE "https://api.superwhisper.com/dev/v1/keys/$KEY_ID" \
@@ -153,62 +144,24 @@ curl -X DELETE "https://api.superwhisper.com/dev/v1/keys/$KEY_ID" \
 { "revoked": true, "id": "dev_key_5f0c2b7d9e6a4c1f8b3d7a2e9c4f6b10" }
 ```
 
-Speech hosts cache key checks for up to 60 seconds, so a revoked key can work there for about a minute.
+Speech hosts cache key checks for up to 60 seconds. After revocation, an already-issued `swk1.` token can remain valid until it expires (up to 900 seconds), unless the speech host receives a revocation update sooner. Open streams can continue until `max_session_s`.
 
 ## Ephemeral tokens
 
-`POST /dev/v1/tokens/ephemeral` turns a secret key into a signed `swk1` token. Give the token to a browser or app, which then calls the speech hosts directly.
+Mint a short-lived token on your server with a secret key that has `tokens:ephemeral` and the applicable speech scope.
 
 ```bash
-curl -X POST "https://api.superwhisper.com/dev/v1/tokens/ephemeral" \
+curl --fail-with-body --silent --show-error \
+  "https://api.superwhisper.com/dev/v1/tokens/ephemeral" \
   -H "Authorization: Bearer $SUPERWHISPER_API_KEY" \
   -H "Content-Type: application/json" \
-  -d '{"scope":"realtime","model":"s2-realtime","region":"eu","ttl_s":60,"max_session_s":1800}'
+  -d '{"scope":"realtime","ttl_s":60,"max_session_s":1800}'
 ```
 
-Every body field is optional.
+- **`scope`**. `realtime` with `transcribe:realtime`, `batch` with `transcribe:batch`, or `all` for the speech scopes the key already holds. Default: `realtime`.
+- **`ttl_s`**. Integer, 30 to 900. How long the token can start new requests. Default: `60`.
+- **`max_session_s`**. Integer, 10 to 14,400. Clamped to the account's stream limit. Default: `1800`.
 
-| Body field | Type | Default | Meaning |
-| --- | --- | --- | --- |
-| `scope` | `realtime`, `batch`, `format`, `all` | `realtime` | What the token can do. The key must hold the matching scope |
-| `ttl_s` | Integer, 30 to 900 | `60` | How long the token can start new requests |
-| `max_session_s` | Integer, 10 to 14400 | `1800` | Longest stream the token allows. Lowered to your account limit |
-| `model` | String | The key's `allowed_models` | Locks the token to one model |
-| `region` | `us`, `eu`, `jp` | Nearest | Puts this region first in `regions`. It does not block the others |
-| `end_user_id` | String, up to 128 characters | None | Accepted for your own tagging. It does not appear in usage data yet |
+The response includes `token`, `expires_at`, `ttl_s`, `scope`, `max_session_s`, `url` (`https://speech.superwhisper.com`), and `ws_url` (`wss://speech.superwhisper.com/v1/stream`). `environment` identifies a `live` or `test` key, and `test_key_billing` is `same_as_live`. Treat tokens as opaque. Read `expires_at` from the response and the live session limit from `ready`.
 
-| Token `scope` | Key must hold |
-| --- | --- |
-| `realtime` | `transcribe:realtime` |
-| `batch` | `transcribe:batch` |
-| `format` | `format:write` |
-| `all` | At least one of the three. The token gets the ones the key holds |
-
-The [quickstart](/speech-api/quickstart#mint-a-token-on-your-server) shows the full response and a ready-made server route.
-
-### Token claims
-
-A token is `swk1.<payload>.<signature>`. The payload is base64url JSON that anyone holding the token can read. The signature stops them from changing it.
-
-| Claim | Meaning |
-| --- | --- |
-| `exp` | Expiry, in Unix seconds |
-| `dev`, `prj`, `kid` | Your account, project, and key ids |
-| `scope`, `scopes` | Token scope. `scopes` is present when `scope` is `all` |
-| `max_s` | Longest stream, in seconds |
-| `max_conc` | Your account's concurrency limit |
-| `reg` | Allowed regions, when the key limits them |
-| `allowed_models` | Allowed models, when the key or request limits them |
-| `lic`, `pri` | Fixed internal values |
-
-Treat the token as opaque. Read `expires_at` and `max_session_s` from the response instead of decoding it.
-
-### Browser rules
-
-1. Mint tokens on your server, behind your own login. Rate limit the route.
-2. Mint one token for each stream, right before you connect. Keep `ttl_s` at 60.
-3. Set `scope` and `model` to the minimum. Set `max_session_s` to the longest session you expect.
-4. In a browser, pass the token as `?token=`, because browsers cannot set headers on a WebSocket. Everywhere else, use the `Authorization` header.
-5. Never put an `sk_sw_` key in a URL.
-
-A token can start more than one request before it expires. Expiry is checked when a stream connects, so an open stream continues past `exp` until it reaches `max_session_s`.
+For browser apps outside the allowed Superwhisper and loopback origins, proxy batch uploads through your server. For live browser audio, open `ws_url` with `["bearer", token]` as the WebSocket subprotocol list, or use the `?token=` handshake parameter for the ephemeral token. Redact handshake URLs and credential headers in logs. Keep secret keys on your server and mint each token immediately before connecting. See the [browser quickstart](/speech-api/quickstart#stream-live-audio-from-a-browser) for the full flow.
