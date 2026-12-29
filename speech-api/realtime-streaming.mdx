@@ -173,7 +173,7 @@ An `error` frame may include a machine-readable `code`. Use it with the close co
 - **`1013`**. Server busy or warming up. Reconnect with backoff.
 - **`4400`**. Invalid config or audio. Fix the config or encoder before reconnecting.
 - **`4401`**. Missing, invalid, expired or revoked credential. Check key status and spend cap, then mint a new token once if access is available.
-- **`4402`**. Credits or spend limit exhausted. Stop until credits or caps change.
+- **`4402`**. Account credits exhausted. Check your balance before reconnecting. A speech host can cache the denial for up to 1 hour, even after you add credits.
 - **`4403`**. The developer credential lacks access. Read the close reason for the access code and fix permissions. Consumer sessions can also receive this code when metering is unavailable.
 - **`4408`**. Session reached its time limit. Use `final` if received and open a new session to continue.
 - **`4413`**. Audio arrived too quickly. Pace messages at real-time speed.

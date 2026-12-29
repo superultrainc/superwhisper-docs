@@ -12,7 +12,14 @@ export async function mintSpeechToken() {
     body: JSON.stringify({ scope: "realtime", ttl_s: 60 }),
   });
   if (!response.ok) throw new TokenRequestError(response.status);
-  const { token, ws_url } = await response.json();
+  const body = await response.json();
+  if (!body || typeof body !== "object" || Array.isArray(body)) {
+    throw new Error("Invalid token response");
+  }
+  const { token, ws_url } = body;
+  if (typeof token !== "string" || !token || typeof ws_url !== "string") {
+    throw new Error("Invalid token response");
+  }
   return { token, ws_url };
 }
 
@@ -61,7 +68,12 @@ async def mint_speech_token() -> dict[str, str]:
         )
     response.raise_for_status()
     body = response.json()
-    return {"token": body["token"], "ws_url": body["ws_url"]}
+    if not isinstance(body, dict):
+        raise ValueError("Invalid token response")
+    token, ws_url = body.get("token"), body.get("ws_url")
+    if not isinstance(token, str) or not token or not isinstance(ws_url, str):
+        raise ValueError("Invalid token response")
+    return {"token": token, "ws_url": ws_url}
 
 
 # Register the returned handler for POST /api/speech-token in your app.

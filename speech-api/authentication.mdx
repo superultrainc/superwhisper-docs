@@ -39,7 +39,7 @@ A publishable key holds `models:read` and cannot hold any other scope.
 Each limit is optional. `null` means no limit.
 
 - **`allowed_models`**. Model ids, such as `["cohere-2b"]`. Returns `403 model_not_allowed` when blocked.
-- **`allowed_regions`**. Region ids. Returns `403 region_not_allowed` when blocked.
+- **`allowed_regions`**. Region ids (`us`, `eu`, `jp`). Returns `403 region_not_allowed` when blocked.
 - **`allowed_ips`**. IPv4 addresses, IPv4 CIDR ranges, IPv6 addresses. Returns `403 ip_not_allowed` when blocked.
 - **`max_monthly_spend_cents`**. Whole cents, 100 or more. Returns `402 quota_exhausted` when blocked.
 - **`expires_at`**. A future ISO 8601 time. Returns `401 key_expired` when blocked.
@@ -109,7 +109,7 @@ Store `plaintext` now. It is never returned again.
 - **`environment`**. `live` or `test`. Default: The calling key's environment.
 - **`scopes`**. Array of scopes. Default: The calling key's scopes. `["models:read"]` for a publishable key.
 - **`allowed_models`, `allowed_ips`**. Array or `null`. Default: The calling key's limits.
-- **`allowed_regions`**. Array of region ids or `null`. If omitted, the new key inherits the calling key's region restriction. A region-restricted key can specify a subset of its allowed regions. Only an unrestricted key or a Console session can create a key with `allowed_regions: null`.
+- **`allowed_regions`**. Array of region ids (`us`, `eu`, `jp`) or `null`. If omitted, the new key inherits the calling key's region restriction. A region-restricted key can specify a subset of its allowed regions. Only an unrestricted key or a Console session can create a key with `allowed_regions: null`.
 - **`max_monthly_spend_cents`**. Integer or `null`. Default: The calling key's limit.
 - **`expires_at`**. ISO 8601 string or `null`. Default: `null`.
 
