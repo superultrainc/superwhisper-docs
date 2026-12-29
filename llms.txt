@@ -35,7 +35,7 @@ Export a secret key as `SUPERWHISPER_API_KEY` before running the request. The JS
 HTTP errors usually have `error.code`, `error.message`, and optional `request_id` and `retry_after_s` fields:
 
 - `400 invalid_request`: correct the field before retrying.
-- `401 invalid_api_key`: check the key and authorization header. A suspended account also gets this code on the speech host (`speech.superwhisper.com`). Contact support if suspended.
+- `401 invalid_api_key`: Do not retry. Check the key and authorization header. A suspended account also gets this code on the speech host (`speech.superwhisper.com`). Contact support if suspended.
 - `401 key_revoked`: check key status and the key's spend cap. A speech host can cache a denial after the cap is reached.
 - `401 key_expired`: mint a new token and retry once, or replace the expired key.
 - `402 quota_exhausted`: stop sending and check the balance and caps. Allow for the billing cache windows above.

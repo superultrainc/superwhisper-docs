@@ -17,7 +17,7 @@ export async function mintSpeechToken() {
     throw new Error("Invalid token response");
   }
   const { token, ws_url } = body;
-  if (typeof token !== "string" || !token || typeof ws_url !== "string") {
+  if (typeof token !== "string" || !token || typeof ws_url !== "string" || !ws_url) {
     throw new Error("Invalid token response");
   }
   return { token, ws_url };
@@ -71,7 +71,7 @@ async def mint_speech_token() -> dict[str, str]:
     if not isinstance(body, dict):
         raise ValueError("Invalid token response")
     token, ws_url = body.get("token"), body.get("ws_url")
-    if not isinstance(token, str) or not token or not isinstance(ws_url, str):
+    if not isinstance(token, str) or not token or not isinstance(ws_url, str) or not ws_url:
         raise ValueError("Invalid token response")
     return {"token": token, "ws_url": ws_url}
 
