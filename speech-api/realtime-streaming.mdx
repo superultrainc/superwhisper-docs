@@ -14,6 +14,8 @@ This Node 22 example streams `audio.pcm` at real-time speed. To create the fixtu
 import { readFile } from "node:fs/promises";
 import { setTimeout as sleep } from "node:timers/promises";
 
+const CHUNK_BYTES = 3200; // 100 ms of 16 kHz mono PCM16
+
 const pcm = await readFile("audio.pcm");
 const minted = await fetch("https://api.superwhisper.com/dev/v1/tokens/ephemeral", {
   method: "POST",
@@ -35,9 +37,9 @@ socket.onopen = () => {
 socket.onmessage = async ({ data }) => {
   const frame = JSON.parse(data);
   if (frame.type === "ready") {
-    for (let offset = 0; offset < pcm.length; offset += 3200) {
+    for (let offset = 0; offset < pcm.length; offset += CHUNK_BYTES) {
       if (socket.readyState !== WebSocket.OPEN) return;
-      socket.send(pcm.subarray(offset, offset + 3200));
+      socket.send(pcm.subarray(offset, offset + CHUNK_BYTES));
       await sleep(100);
     }
     if (socket.readyState === WebSocket.OPEN) {
@@ -172,7 +174,7 @@ An `error` frame may include a machine-readable `code`. Use it with the close co
 - **`4400`**. Invalid config or audio. Fix the config or encoder before reconnecting.
 - **`4401`**. Missing, invalid, expired or revoked credential. Check key status and spend cap, then mint a new token once if access is available.
 - **`4402`**. Credits or spend limit exhausted. Stop until credits or caps change.
-- **`4403`**. Credential lacks access, or metering is unavailable. Read the close reason for the access code. Fix permissions for an access error.
+- **`4403`**. The developer credential lacks access. Read the close reason for the access code and fix permissions. Consumer sessions can also receive this code when metering is unavailable.
 - **`4408`**. Session reached its time limit. Use `final` if received and open a new session to continue.
 - **`4413`**. Audio arrived too quickly. Pace messages at real-time speed.
 - **`4429`**. Concurrency limit reached. Close another stream or wait and retry.

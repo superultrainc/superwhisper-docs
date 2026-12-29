@@ -21,4 +21,4 @@ For live audio, include the same array in the [initial `config` frame](/speech-a
 {"type":"vocabulary","vocabulary":[{"term":"CoScribe","sounds_like":["co scribe"]}]}
 ```
 
-Send an empty array to clear the list. The SDK handles deterministic text `replacements` on the client after transcription, using a map of original strings to replacements. Use vocabulary for recognition hints and replacements for exact substitutions in the returned text.
+Send an empty array to clear the list. Use vocabulary for recognition hints. For exact substitutions, apply them to the returned `text` in your client code.

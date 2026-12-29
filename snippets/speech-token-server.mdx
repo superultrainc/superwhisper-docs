@@ -74,7 +74,7 @@ def create_speech_token_handler(authorize: Callable[[Request], Awaitable[bool]])
         except httpx.HTTPStatusError as error:
             status = 402 if error.response.status_code == 402 else 502
             return JSONResponse({"error": "speech_token_unavailable"}, status_code=status)
-        except httpx.RequestError:
+        except (httpx.RequestError, ValueError, KeyError):
             return JSONResponse({"error": "speech_token_unavailable"}, status_code=502)
         return JSONResponse(data, headers={"Cache-Control": "no-store"})
 

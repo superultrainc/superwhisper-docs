@@ -96,7 +96,7 @@ Billing is prepaid. You add credits, each request draws them down, and requests 
 
 - **Welcome credits**: new accounts can start with free credits. They are used before the credits you buy. `free_credit` in [`GET /dev/v1/usage`](#read-usage-and-balance) shows what you were granted and what is left.
 - **Top-ups**: add credits by card through Stripe.
-- **Empty balance**: requests return `402 quota_exhausted` until you add credits. A request that is already running can take the balance below zero.
+- **Empty balance**: requests return `402 quota_exhausted` when you run out of credits. A request that is already running can take the balance below zero.
 
 ### Auto-reload
 
@@ -113,7 +113,7 @@ Speech hosts report usage about every 30 seconds, so spend can pass the cap befo
 
 You can also cap one key with [`max_monthly_spend_cents`](/speech-api/authentication#restrict-a-key). That cap applies when the key mints an ephemeral token and when it calls the speech host directly.
 
-Check the account balance and caps before resuming after a `402`.
+Check the account balance and caps before resuming after a `402`. Speech hosts cache denials for up to 1 hour for an exhausted account and up to 24 hours for a key over its cap. If a host cached a denial, it may keep blocking requests until the cached denial expires, even after you add credits or raise a cap.
 
 ## Read usage and balance
 

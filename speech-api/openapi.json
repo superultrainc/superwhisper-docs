@@ -1418,6 +1418,16 @@
               "type": "string"
             }
           },
+          "allowed_regions": {
+            "type": [
+              "array",
+              "null"
+            ],
+            "items": {
+              "type": "string"
+            },
+            "description": "If omitted, inherits the calling key's region restriction. A region-restricted key can specify a subset of its allowed regions. Only an unrestricted key or a Console session can create a key with no region restriction (null)."
+          },
           "allowed_ips": {
             "type": [
               "array",

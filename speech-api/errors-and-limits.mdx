@@ -35,15 +35,15 @@ On the WebSocket, errors arrive as [close codes](/speech-api/realtime-streaming#
 
 ## Error codes
 
-- **`401` `invalid_api_key`**. The credential is missing, malformed, or unknown. Check that the header is `Authorization: Bearer <key>` and that the variable is set and complete. Do not retry.
+- **`401` `invalid_api_key`**. The credential is missing, malformed, or unknown. The speech host (`speech.superwhisper.com`) also returns this code if the account is suspended. Check that the header is `Authorization: Bearer <key>` and that the variable is set and complete. Contact support if the account is suspended.
 - **`401` `key_revoked`**. The key was revoked or the speech host cached a denial after its spend cap was reached. Check the cap and key status before replacing the credential.
 - **`401` `key_expired`**. The key passed `expires_at`, or the `swk1` token passed its TTL. For a token, mint a new one and retry once. For a key, create a new one.
-- **`403` `insufficient_scope`**. The key lacks the scope named in `message`, or the account is suspended. Use a key with that scope. If the account is suspended, contact support.
+- **`403` `insufficient_scope`**. The key lacks the scope named in `message`. Use a key with that scope. The control plane (`api.superwhisper.com`) also returns this code if the account is suspended. Contact support if the account is suspended.
 - **`403` `publishable_key_not_allowed`**. A `pk_sw_` key was used where a secret key is needed. Use an `sk_sw_` key on a server, or a `swk1` token in a browser.
 - **`403` `region_not_allowed`**. The request conflicts with a region restriction on the key. Use a key that allows the request.
 - **`403` `model_not_allowed`**. The key or token excludes the speech endpoint's engine. Use a key that allows the engine.
 - **`403` `ip_not_allowed`**. Your IP is not in the key's `allowed_ips`. Call from an allowed address, or create a key that includes this one.
-- **`402` `quota_exhausted`**. Out of credits, or a monthly cap was reached. Stop sending. A person must add credits or raise the cap in the console. Check with `GET /dev/v1/usage`.
+- **`402` `quota_exhausted`**. Out of credits, or a monthly cap was reached. Stop sending and check `GET /dev/v1/usage`. Add credits or raise the cap in the console. On speech hosts that already cached a denial, access can take up to 1 hour to resume for an exhausted account and up to 24 hours for a key over its cap.
 - **`429` `rate_limited`**. Too many control plane requests, or too many concurrent speech requests. Wait for `Retry-After` seconds, then retry. Lower your concurrency.
 - **`400` `invalid_request`**. A field is missing or has a bad value. Fix the field named in `message`. Do not retry the same request.
 - **`404` `not_found`**. The key or project id does not exist on this account. List keys with `GET /dev/v1/keys` and use an id from there.
@@ -51,7 +51,7 @@ On the WebSocket, errors arrive as [close codes](/speech-api/realtime-streaming#
 
 Speech hosts can also return these:
 
-- **`503` `server_busy`**. The region is full or starting up. Wait for `Retry-After` seconds, then retry with backoff.
+- **`503` `server_busy`**. The speech host is full or starting up, or batch formatting failed. Honor `Retry-After` when present and retry with backoff. If batch formatting failed, retrying without `formatting` can succeed.
 - **`503` `{"detail": "..."}`**. Batch diarization is unavailable. Retry with backoff or omit diarization if speaker labels are optional.
 - **`503` with `detail.failed_chunks`**. Part of the batch audio could not be transcribed. Retry the request with bounded backoff.
 - **`413` `{"detail": "..."}`**. The audio is longer than 4 hours. Split the file.
