@@ -18,7 +18,7 @@ import { setTimeout as sleep } from "node:timers/promises";
 const CHUNK_BYTES = 3200; // 100 ms of 16 kHz mono PCM16
 
 const pcm = await readFile("audio.pcm");
-const minted = await fetch("https://api.superwhisper.com/dev/v1/tokens/ephemeral", {
+const minted = await fetch("https://api.superwhisper.com/v1/tokens/ephemeral", {
   method: "POST",
   headers: {
     Authorization: `Bearer ${process.env.SUPERWHISPER_API_KEY}`,

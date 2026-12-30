@@ -114,7 +114,7 @@
         }
       }
     },
-    "/dev/v1/tokens/ephemeral": {
+    "/v1/tokens/ephemeral": {
       "post": {
         "operationId": "createEphemeralToken",
         "summary": "Mint an ephemeral token",
@@ -170,7 +170,7 @@
         }
       ]
     },
-    "/dev/v1/models": {
+    "/v1/models": {
       "get": {
         "operationId": "listModels",
         "summary": "List models",
@@ -240,7 +240,7 @@
         }
       ]
     },
-    "/dev/v1/pricing": {
+    "/v1/pricing": {
       "get": {
         "operationId": "getPricing",
         "summary": "Read your rates",
@@ -280,7 +280,7 @@
         }
       ]
     },
-    "/dev/v1/usage": {
+    "/v1/usage": {
       "get": {
         "operationId": "getUsage",
         "summary": "Read usage and balance",
@@ -363,7 +363,7 @@
         }
       ]
     },
-    "/dev/v1/keys": {
+    "/v1/keys": {
       "get": {
         "operationId": "listKeys",
         "summary": "List keys",
@@ -462,7 +462,7 @@
         }
       ]
     },
-    "/dev/v1/keys/{id}/rotate": {
+    "/v1/keys/{id}/rotate": {
       "post": {
         "operationId": "rotateKey",
         "summary": "Rotate a key",
@@ -529,7 +529,7 @@
         }
       ]
     },
-    "/dev/v1/keys/{id}": {
+    "/v1/keys/{id}": {
       "delete": {
         "operationId": "revokeKey",
         "summary": "Revoke a key",

@@ -4,11 +4,11 @@ description: "Cloud speech models, per-minute rates, prepaid credits, auto-reloa
 noindex: true
 ---
 
-Read your account's rates with `GET /dev/v1/pricing` before estimating the cost of speech requests.
+Read your account's rates with `GET /v1/pricing` before estimating the cost of speech requests.
 
 ```bash
 curl --fail-with-body --silent --show-error \
-  "https://api.superwhisper.com/dev/v1/pricing" \
+  "https://api.superwhisper.com/v1/pricing" \
   -H "Authorization: Bearer $SUPERWHISPER_API_KEY"
 ```
 
@@ -21,7 +21,7 @@ S1-Language (`s1-language`, commercial license) handles transcript rewriting and
 ### List models
 
 ```bash
-curl "https://api.superwhisper.com/dev/v1/models?runtime=cloud" \
+curl "https://api.superwhisper.com/v1/models?runtime=cloud" \
   -H "Authorization: Bearer $SUPERWHISPER_API_KEY"
 ```
 
@@ -97,7 +97,7 @@ Billing is prepaid. You add credits, each request draws them down, and requests 
 
 ### Credits
 
-- **Welcome credits**: new accounts can start with free credits. They are used before the credits you buy. `free_credit` in [`GET /dev/v1/usage`](#read-usage-and-balance) shows what you were granted and what is left.
+- **Welcome credits**: new accounts can start with free credits. They are used before the credits you buy. `free_credit` in [`GET /v1/usage`](#read-usage-and-balance) shows what you were granted and what is left.
 - **Top-ups**: add credits by card through Stripe.
 - **Empty balance**: requests return `402 quota_exhausted` when you run out of credits. A request that is already running can take the balance below zero.
 
@@ -121,7 +121,7 @@ Check the account balance and caps before resuming after a `402`. Speech hosts c
 ## Read usage and balance
 
 ```bash
-curl "https://api.superwhisper.com/dev/v1/usage?from=2026-12-01&to=2026-12-31" \
+curl "https://api.superwhisper.com/v1/usage?from=2026-12-01&to=2026-12-31" \
   -H "Authorization: Bearer $SUPERWHISPER_API_KEY"
 ```
 

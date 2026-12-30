@@ -3,7 +3,7 @@
 ```ts TypeScript
 // Call only from an authenticated, rate-limited server route.
 export async function mintSpeechToken() {
-  const response = await fetch("https://api.superwhisper.com/dev/v1/tokens/ephemeral", {
+  const response = await fetch("https://api.superwhisper.com/v1/tokens/ephemeral", {
     method: "POST",
     headers: {
       Authorization: `Bearer ${process.env.SUPERWHISPER_API_KEY}`,
@@ -62,7 +62,7 @@ from fastapi.responses import JSONResponse
 async def mint_speech_token() -> dict[str, str]:
     async with httpx.AsyncClient(timeout=10) as client:
         response = await client.post(
-            "https://api.superwhisper.com/dev/v1/tokens/ephemeral",
+            "https://api.superwhisper.com/v1/tokens/ephemeral",
             headers={"Authorization": f"Bearer {os.environ['SUPERWHISPER_API_KEY']}"},
             json={"scope": "realtime", "ttl_s": 60},
         )

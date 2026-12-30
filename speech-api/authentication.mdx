@@ -8,7 +8,7 @@ Authenticate server calls with `Authorization: Bearer <credential>` and give bro
 
 ```bash
 curl --fail-with-body --silent --show-error \
-  "https://api.superwhisper.com/dev/v1/pricing" \
+  "https://api.superwhisper.com/v1/pricing" \
   -H "Authorization: Bearer $SUPERWHISPER_API_KEY"
 ```
 
@@ -16,7 +16,7 @@ curl --fail-with-body --silent --show-error \
 
 - **`sk_sw_live_`** is a server-only secret key. It can use any endpoint its scopes allow.
 - **`sk_sw_test_`** is a secret key for servers and test environments. It has the same access as a live key except when creating live keys.
-- **`pk_sw_live_`** and **`pk_sw_test_`** are publishable keys for `GET /dev/v1/models` and `GET /dev/v1/pricing`.
+- **`pk_sw_live_`** and **`pk_sw_test_`** are publishable keys for `GET /v1/models` and `GET /v1/pricing`.
 - **`swk1.`** is an ephemeral token for speech requests from browsers and apps. It expires in 30 to 900 seconds.
 
 <Note>
@@ -29,11 +29,11 @@ When you omit `scopes` for a secret key created without a parent key, such as in
 
 - **`transcribe:batch`**. `POST /v1/transcribe`. Included by default.
 - **`transcribe:realtime`**. `WSS /v1/stream`. Included by default.
-- **`tokens:ephemeral`**. `POST /dev/v1/tokens/ephemeral`. Included by default.
+- **`tokens:ephemeral`**. `POST /v1/tokens/ephemeral`. Included by default.
 - **`vocab:write`**. Reserved. No public endpoint needs it yet. Included by default.
-- **`models:read`**. `GET /dev/v1/models`, `GET /dev/v1/pricing`. Included by default.
-- **`usage:read`**. `GET /dev/v1/usage`. Included by default.
-- **`keys:manage`**. All `/dev/v1/keys` endpoints.
+- **`models:read`**. `GET /v1/models`, `GET /v1/pricing`. Included by default.
+- **`usage:read`**. `GET /v1/usage`. Included by default.
+- **`keys:manage`**. All `/v1/keys` endpoints.
 
 A publishable key defaults to `models:read` and cannot hold any other scope.
 
@@ -58,7 +58,7 @@ Create and revoke keys in the [console](https://console.superwhisper.com), or ov
 ### List keys
 
 ```bash
-curl "https://api.superwhisper.com/dev/v1/keys" \
+curl "https://api.superwhisper.com/v1/keys" \
   -H "Authorization: Bearer $SUPERWHISPER_API_KEY"
 ```
 
@@ -67,7 +67,7 @@ Add `?project_id=dev_prj_...` to filter by project. The response is `{ "keys": [
 ### Create a key
 
 ```bash
-curl -X POST "https://api.superwhisper.com/dev/v1/keys" \
+curl -X POST "https://api.superwhisper.com/v1/keys" \
   -H "Authorization: Bearer $SUPERWHISPER_API_KEY" \
   -H "Content-Type: application/json" \
   -d '{
@@ -125,7 +125,7 @@ Set `KEY_ID` to the id returned by [List keys](#list-keys).
 Rotation creates a new secret with the same scopes and limits. The old key keeps working for `grace_seconds`, so you can deploy the new one without downtime.
 
 ```bash
-curl -X POST "https://api.superwhisper.com/dev/v1/keys/$KEY_ID/rotate" \
+curl -X POST "https://api.superwhisper.com/v1/keys/$KEY_ID/rotate" \
   -H "Authorization: Bearer $SUPERWHISPER_API_KEY" \
   -H "Content-Type: application/json" \
   -d '{"grace_seconds": 3600}'
@@ -143,7 +143,7 @@ The new key has no `expires_at`, even if the old one did.
 Set `KEY_ID` to the id of the key to revoke.
 
 ```bash
-curl -X DELETE "https://api.superwhisper.com/dev/v1/keys/$KEY_ID" \
+curl -X DELETE "https://api.superwhisper.com/v1/keys/$KEY_ID" \
   -H "Authorization: Bearer $SUPERWHISPER_API_KEY"
 ```
 
@@ -159,7 +159,7 @@ Mint a short-lived token on your server with a secret key that has `tokens:ephem
 
 ```bash
 curl --fail-with-body --silent --show-error \
-  "https://api.superwhisper.com/dev/v1/tokens/ephemeral" \
+  "https://api.superwhisper.com/v1/tokens/ephemeral" \
   -H "Authorization: Bearer $SUPERWHISPER_API_KEY" \
   -H "Content-Type: application/json" \
   -d '{"scope":"realtime","ttl_s":60,"max_session_s":1800}'

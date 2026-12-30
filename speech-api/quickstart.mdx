@@ -76,7 +76,7 @@ Mint an ephemeral `swk1.` token on your server and return it with `ws_url` from 
 
 ```bash
 curl --fail-with-body --silent --show-error \
-  "https://api.superwhisper.com/dev/v1/tokens/ephemeral" \
+  "https://api.superwhisper.com/v1/tokens/ephemeral" \
   -H "Authorization: Bearer $SUPERWHISPER_API_KEY" \
   -H "Content-Type: application/json" \
   -d '{"scope":"realtime","ttl_s":60,"max_session_s":1800}'

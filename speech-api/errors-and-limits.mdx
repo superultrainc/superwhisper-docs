@@ -44,10 +44,10 @@ On the WebSocket, errors arrive as [close codes](/speech-api/realtime-streaming#
 - **`403` `region_not_allowed`**. The request conflicts with a region restriction on the key. Use a key that allows the request.
 - **`403` `model_not_allowed`**. The key or token excludes the speech endpoint's engine. Use a key that allows the engine.
 - **`403` `ip_not_allowed`**. Your IP is not in the key's `allowed_ips`. Call from an allowed address, or create a key that includes this one.
-- **`402` `quota_exhausted`**. Out of credits, or a monthly cap was reached. Stop sending and check `GET /dev/v1/usage`. Add credits or raise the cap in the console. On speech hosts that already cached a denial, access can take up to 1 hour to resume for an exhausted account and up to 24 hours for a key over its cap.
+- **`402` `quota_exhausted`**. Out of credits, or a monthly cap was reached. Stop sending and check `GET /v1/usage`. Add credits or raise the cap in the console. On speech hosts that already cached a denial, access can take up to 1 hour to resume for an exhausted account and up to 24 hours for a key over its cap.
 - **`429` `rate_limited`**. Too many control plane requests, or too many concurrent speech requests. Wait for `Retry-After` seconds, then retry. Lower your concurrency.
 - **`400` `invalid_request`**. A field is missing or has a bad value. Fix the field named in `message`. Do not retry the same request.
-- **`404` `not_found`**. The key or project id does not exist on this account. List keys with `GET /dev/v1/keys` and use an id from there.
+- **`404` `not_found`**. The key or project id does not exist on this account. List keys with `GET /v1/keys` and use an id from there.
 - **`500`, `503` `internal_error`**. Something failed on our side. Retry with backoff. After 5 tries, contact support.
 
 Speech requests can also return these codes in `error.code`.
@@ -61,7 +61,7 @@ If a batch `503` occurs after speech recognition completes, such as when diariza
 
 Retry `429`, `500`, `502`, `503`, `504`, and network errors. Use exponential backoff with jitter, and never wait less than `Retry-After`. Never retry `400`, `401`, `402`, or `403` unchanged: the answer will be the same.
 
-Do not blindly retry `POST /dev/v1/keys` or a rotation after a network error. The first call may have worked. List your keys first.
+Do not blindly retry `POST /v1/keys` or a rotation after a network error. The first call may have worked. List your keys first.
 
 <CodeGroup>
 
@@ -124,14 +124,14 @@ def request_with_retry(client: httpx.Client, method: str, url: str, attempts: in
 - **`scale`**. 3,000 requests per minute.
 - **`enterprise`**. 3,000 requests per minute.
 
-This limit covers `https://api.superwhisper.com/dev/v1`. It is per account, shared by all its keys, and includes minting ephemeral tokens. Going over returns `429` with `Retry-After: 60`.
+This limit covers `https://api.superwhisper.com/v1`. It is per account, shared by all its keys, and includes minting ephemeral tokens. Going over returns `429` with `Retry-After: 60`.
 
 Each speech host enforces its own per-account concurrency limit:
 
 - **Concurrent speech requests and streams**. Default: 25 per account on each speech host. If exceeded: `429 rate_limited`, or close code `4429`.
 - **Longest stream on the account**. Default: 7,200 seconds. If exceeded: The server finalizes the transcript and closes with `4408` when finalization succeeds.
 
-[`GET /dev/v1/usage`](/speech-api/models-and-pricing#read-usage-and-balance) shows your `tier`. To raise a limit, email [support@superwhisper.com](mailto:support@superwhisper.com).
+[`GET /v1/usage`](/speech-api/models-and-pricing#read-usage-and-balance) shows your `tier`. To raise a limit, email [support@superwhisper.com](mailto:support@superwhisper.com).
 
 ## Request limits
 
