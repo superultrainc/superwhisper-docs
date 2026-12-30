@@ -194,6 +194,7 @@
       {
         "anchor": "Speech API",
         "icon": "waveform-lines",
+        "hidden": true,
         "groups": [
           {
             "group": "Get started",

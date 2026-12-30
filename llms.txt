@@ -1,80 +1,8 @@
 # Superwhisper
 
-> The Superwhisper Speech API transcribes audio files over HTTP and live audio over WebSocket with no SDK required. The Superwhisper apps do dictation on macOS, Windows, Linux, iOS, and Android.
+> Superwhisper turns your voice into clean, formatted text in any app on macOS, Windows, Linux, iOS, and Android.
 
-- Control plane: `https://api.superwhisper.com/dev/v1`
-- Batch: `https://speech.superwhisper.com/v1/transcribe`
-- Realtime: `wss://speech.superwhisper.com/v1/stream`
-- Developer Console: `https://console.superwhisper.com`
-
-Add `.md` to a docs URL for plain Markdown: https://superwhisper.com/docs/speech-api/quickstart.md.
-OpenAPI 3.1: https://superwhisper.com/docs/speech-api/openapi.json.
-
-```bash
-curl --fail-with-body --silent --show-error \
-  "https://speech.superwhisper.com/v1/transcribe" \
-  -H "Authorization: Bearer $SUPERWHISPER_API_KEY" \
-  -F file=@audio.ogg
-```
-
-Export a secret key as `SUPERWHISPER_API_KEY` before running the request. The JSON response contains the transcript in `text`.
-
-## Key facts
-
-- **Batch:** `POST /v1/transcribe` takes `multipart/form-data`. Send `file`, ideally Ogg Opus (`.ogg`). WAV, FLAC, MP3 and Ogg Vorbis also work. Send `languages`, `vocabulary` and `formatting` as JSON text fields. Send `diarize` and `word_timestamps` as `true` or `false`. Browser apps on other origins should proxy batch uploads through their server. Batch returns `{id,text,raw_text,language,duration_ms,utterances?,words?}`. It includes `utterances` only with `diarize: true` and `words` only with `word_timestamps: true`. Timings in `words` and `utterances` are in seconds.
-- **Shared options:** `languages` is a non-empty ISO 639-1 array or `["auto"]` (default). `vocabulary` is an array of `{term,sounds_like?}` items, default `[]`. Each `term` or `sounds_like` string must contain 1 to 128 characters. A term accepts up to 10 `sounds_like` entries, including hints supplied in repeated items for that term. A list can contain up to 2,000 terms and pronunciations combined. Batch counts generated spoken-letter pronunciations for acronyms too. Both detail booleans default to `false`. Omit `formatting` for raw text. For `{"type":"clean"}`, optional `level` is `light` (default), `standard`, or `heavy` and optional `tone` is `casual`, `semi-casual`, `balanced`, `semi-formal` (default), or `formal`. For `{"type":"custom","prompt":"..."}`, supply a prompt of 1 to 32,768 characters. Match the fields to the chosen type. For exact substitutions, apply them to the returned `text` in your client code.
-- **Realtime:** On open, send JSON `{"type":"config","codec":"opus"}` first, within 10 seconds. Include any shared options as native JSON values. Wait for `ready`, then send one raw mono Opus packet per binary message at real-time speed. For PCM16, set `"codec":"pcm16"` and send 16 kHz mono signed little-endian audio without a WAV header in 100 to 200 ms binary messages (3,200 to 6,400 bytes). An optional `{"type":"vocabulary","vocabulary":[{"term":"CoScribe"}]}` text frame replaces vocabulary mid-stream. Replace partial text with `update.text`, append `speakers.utterances` with diarization, and send `{"type":"finish"}` when audio ends. Wait for `final.text` and close code `1000`. `final.words` is included only with word timestamps.
-- **Recognition engines:** Batch uses `cohere-2b` (14 languages, Apache-2.0). Realtime uses `s2-realtime` (14 languages, commercial). Transcript rewriting uses `s1-language` (10 languages, commercial).
-- **Pricing:** `GET /dev/v1/pricing` returns your rates. Defaults are 7,000 microcents per batch second ($0.0042/min), 10,000 per realtime second ($0.0060/min) and 15,000 per 1,000 language tokens ($0.00015/1,000 tokens). $1 equals 100,000,000 microcents. Audio includes silence. For each batch usage event, billing uses the greater of its audio duration or 1 second multiplied by its request count. Realtime has no minimum. Add-ons in `stacked_addons` add to the per-second audio rate.
-- **Billing:** Prepaid credits and optional monthly spend caps. Manage credits in the console, with auto-reload where available. At zero balance or a spend cap, stop on `402 quota_exhausted`. A key over its cap can also return `401 key_revoked` or close a WebSocket with `4401`. Speech hosts cache an exhausted-account denial for up to 1 hour and an over-cap key denial for up to 24 hours. On hosts that cached a denial, access can take that long to resume after you add credits or raise a cap. `GET /dev/v1/usage` shows balance, spend and daily usage. Test keys are billed like live keys.
-- **Credentials:** Send `Authorization: Bearer <credential>` from a server. Keep `sk_sw_live_` and `sk_sw_test_` keys out of browsers and URLs. Publishable `pk_sw_live_` and `pk_sw_test_` keys can read models and pricing. Secret keys need `transcribe:batch` for batch or `transcribe:realtime` for live audio.
-- **Browser tokens:** On your server, call `POST https://api.superwhisper.com/dev/v1/tokens/ephemeral` with JSON `{"scope":"realtime","ttl_s":60,"max_session_s":1800}` and a secret key with `tokens:ephemeral` and `transcribe:realtime`. Scope is `realtime` (default), `batch` or `all`, bounded by key access. `ttl_s` is 30 to 900 seconds (default 60). Read `token`, `url` and `ws_url` from the response. Pass `["bearer", token]` to the WebSocket constructor or use `?token=<swk1 token>` on the handshake URL. Redact credential headers and handshake URLs from logs and telemetry.
-- **Revocation:** Speech-host key caches can take 60 s to clear. Already-issued `swk1.` tokens may stay valid until expiry (up to 900 s) unless a revocation update arrives sooner. Open streams can continue until `max_session_s`.
-- **Limits:** A batch file can contain up to 4 hours of audio. Allow up to 600 s for the request. Speech concurrency defaults to 25 concurrent requests or streams per account on each speech host. A standard stream lasts up to 3,600 s. Token `max_session_s` is 10 to 14,400 s (default 1,800), subject to the account and standard stream limits. Read the effective limit from `ready`. Control plane requests per minute per account: free 60, build 600, scale and enterprise 3,000.
-
-HTTP errors usually have `error.code`, `error.message`, and optional `request_id` and `retry_after_s` fields:
-
-- `400 invalid_request`: correct the field before retrying.
-- `401 invalid_api_key`: Do not retry. Check the key and authorization header. A suspended account also gets this code on the speech host (`speech.superwhisper.com`). Contact support if suspended.
-- `401 key_revoked`: check key status and the key's spend cap. A speech host can cache a denial after the cap is reached.
-- `401 key_expired`: mint a new token and retry once, or replace the expired key.
-- `402 quota_exhausted`: stop sending and check the balance and caps. Allow for the billing cache windows above.
-- `403 insufficient_scope`: fix the key's scopes. A suspended account also gets this code on the control plane (`api.superwhisper.com`). Contact support if suspended.
-- `403 publishable_key_not_allowed`: switch to a server secret or an ephemeral speech token.
-- `403 region_not_allowed`: use a key that allows the request before retrying.
-- `403 model_not_allowed`: use a key that permits the endpoint's engine.
-- `403 ip_not_allowed`: switch to an allowed IP before retrying.
-- `404 not_found` on the control plane: list keys and use an id from the result.
-- `413 invalid_request`: batch audio exceeds 4 hours. Read `error.message` and split the audio before retrying.
-- `429 rate_limited`: obey `Retry-After`. Reduce control-plane request rate or speech concurrency.
-- `500 internal_error` (`503` on the speech host): retry with bounded backoff.
-- `503 server_busy`: the service is full or starting up, transcription was incomplete, or batch diarization or formatting failed. Use bounded backoff and wait at least as long as `Retry-After` or `error.retry_after_s` specifies. You can omit optional diarization or formatting when retrying. If speech recognition already completed, its audio duration is metered once for the original request. A retry that completes recognition is billed for that pass too.
-
-WebSocket close codes:
-
-- `1000`: finished. Use the final transcript. If formatting fails, `final` contains the raw transcript in both `text` and `raw_text` and sets `formatting_error` to `"formatting_failed"` before the normal close.
-- `1011`: server error. Reconnect with backoff.
-- `1013`: busy or warming up. Reconnect with backoff.
-- `4400`: invalid configuration (`invalid_config`) or audio. Fix before reconnecting. A malformed control after `ready` produces `invalid_request` and leaves the stream open.
-- `4401`: missing, invalid, expired or revoked credential. Check the key and its spend cap before minting a fresh token.
-- `4402`: quota exhausted. Check the balance and caps before reconnecting. Allow for the billing cache windows above.
-- `4403`: developer credential lacks access. Check the close reason for the access code. Consumer sessions can also receive this code when metering is unavailable.
-- `4408`: session time limit. Use the final transcript if received and open a new session to continue.
-- `4413`: audio sent too fast. Pace it to real time.
-- `4429`: concurrency limit. Close an active stream or wait and retry.
-
-## Speech API
-
-- [Overview](https://superwhisper.com/docs/speech-api/overview.md): Global endpoints and the control plane.
-- [Quickstart](https://superwhisper.com/docs/speech-api/quickstart.md): Transcribe a file and stream from a browser.
-- [Authentication](https://superwhisper.com/docs/speech-api/authentication.md): Scopes, key management and ephemeral tokens.
-- [Batch transcription](https://superwhisper.com/docs/speech-api/batch-transcription.md): Multipart request fields, response and audio limits.
-- [Realtime streaming](https://superwhisper.com/docs/speech-api/realtime-streaming.md): Audio codecs, JSON frames, examples and close codes.
-- [Formatting](https://superwhisper.com/docs/speech-api/formatting.md): Preset cleanup and custom prompts.
-- [Vocabulary](https://superwhisper.com/docs/speech-api/vocabulary.md): Preferred spellings, pronunciation hints and client replacements.
-- [Models and pricing](https://superwhisper.com/docs/speech-api/models-and-pricing.md): Engines, rate card, credits and usage.
-- [Errors and limits](https://superwhisper.com/docs/speech-api/errors-and-limits.md): HTTP errors, retries and account limits.
-- [OpenAPI spec](https://superwhisper.com/docs/speech-api/openapi.json): HTTP endpoints and WebSocket configuration schemas.
+Add `.md` to a docs URL for plain Markdown: https://superwhisper.com/docs/get-started/quickstart.md.
 
 ## Superwhisper apps
 

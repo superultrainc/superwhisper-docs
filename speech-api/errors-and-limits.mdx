@@ -1,13 +1,14 @@
 ---
 title: "Errors and limits"
 description: "Every Speech API error code with its HTTP status and fix, which errors to retry, rate limits by tier, concurrency, and session length."
+noindex: true
 ---
 
 Read the HTTP status and `error.code` to decide whether to correct the request, wait, or stop.
 
 ```bash
 curl --fail-with-body --silent --show-error \
-  "https://speech.superwhisper.com/v1/transcribe" \
+  "https://voice.superwhisper.com/v1/transcribe" \
   -H "Authorization: Bearer $SUPERWHISPER_API_KEY" \
   -F file=@audio.ogg
 ```
@@ -35,7 +36,7 @@ On the WebSocket, errors arrive as [close codes](/speech-api/realtime-streaming#
 
 ## Error codes
 
-- **`401` `invalid_api_key`**. The credential is missing, malformed, or unknown. The speech host (`speech.superwhisper.com`) also returns this code if the account is suspended. Do not retry. Check that the header is `Authorization: Bearer <key>` and that the variable is set and complete. Contact support if the account is suspended.
+- **`401` `invalid_api_key`**. The credential is missing, malformed, or unknown. The speech host (`voice.superwhisper.com`) also returns this code if the account is suspended. Do not retry. Check that the header is `Authorization: Bearer <key>` and that the variable is set and complete. Contact support if the account is suspended.
 - **`401` `key_revoked`**. The key was revoked or the speech host cached a denial after its spend cap was reached. Check the cap and key status before replacing the credential.
 - **`401` `key_expired`**. The key passed `expires_at`, or the `swk1` token passed its TTL. For a token, mint a new one and retry once. For a key, create a new one.
 - **`403` `insufficient_scope`**. The key lacks the scope named in `message`. Use a key with that scope. The control plane (`api.superwhisper.com`) also returns this code if the account is suspended. Contact support if the account is suspended.

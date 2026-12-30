@@ -1,15 +1,16 @@
 ---
 title: "Batch transcription"
 description: "Transcribe an audio file and request vocabulary, formatting, speaker labels or word timestamps."
+noindex: true
 ---
 
-Send an audio file to `POST https://speech.superwhisper.com/v1/transcribe` and get the transcript in a JSON response.
+Send an audio file to `POST https://voice.superwhisper.com/v1/transcribe` and get the transcript in a JSON response.
 
 Authenticate with a secret key with `transcribe:batch`, or an ephemeral token with `batch` or `all` access. Browser apps on other origins should send batch uploads through their own server. This request enables speaker labels and word timestamps.
 
 ```bash
 curl --fail-with-body --silent --show-error \
-  "https://speech.superwhisper.com/v1/transcribe" \
+  "https://voice.superwhisper.com/v1/transcribe" \
   -H "Authorization: Bearer $SUPERWHISPER_API_KEY" \
   -F file=@audio.ogg \
   -F 'languages=["en"]' \

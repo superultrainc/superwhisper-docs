@@ -2,13 +2,14 @@
 title: "Speech API overview"
 sidebarTitle: "Overview"
 description: "Transcribe audio files over HTTP and stream live audio over WebSocket."
+noindex: true
 ---
 
 Send an Ogg Opus file to the global speech host and read the transcript from `text`.
 
 ```bash
 curl --fail-with-body --silent --show-error \
-  "https://speech.superwhisper.com/v1/transcribe" \
+  "https://voice.superwhisper.com/v1/transcribe" \
   -H "Authorization: Bearer $SUPERWHISPER_API_KEY" \
   -F file=@audio.ogg
 ```
@@ -17,8 +18,8 @@ The JSON response contains the transcript in `text`. Create a key in the [Develo
 
 ## Endpoints
 
-- **POST** [`https://speech.superwhisper.com/v1/transcribe`](/speech-api/batch-transcription). Scope: `transcribe:batch`.
-- **WebSocket** [`wss://speech.superwhisper.com/v1/stream`](/speech-api/realtime-streaming). Scope: `transcribe:realtime`.
+- **POST** [`https://voice.superwhisper.com/v1/transcribe`](/speech-api/batch-transcription). Scope: `transcribe:batch`.
+- **WebSocket** [`wss://voice.superwhisper.com/v1/stream`](/speech-api/realtime-streaming). Scope: `transcribe:realtime`.
 
 The control plane at `https://api.superwhisper.com/dev/v1` handles [keys and tokens](/speech-api/authentication) and [models, rates and usage](/speech-api/models-and-pricing). Send audio directly to the speech host.
 

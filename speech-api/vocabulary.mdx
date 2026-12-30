@@ -1,13 +1,14 @@
 ---
 title: "Vocabulary"
 description: "Supply preferred spellings and pronunciations for names and technical terms."
+noindex: true
 ---
 
 Send `vocabulary` to help speech recognition spell names and technical terms correctly.
 
 ```bash
 curl --fail-with-body --silent --show-error \
-  "https://speech.superwhisper.com/v1/transcribe" \
+  "https://voice.superwhisper.com/v1/transcribe" \
   -H "Authorization: Bearer $SUPERWHISPER_API_KEY" \
   -F file=@audio.ogg \
   -F 'vocabulary=[{"term":"Superwhisper"},{"term":"CoScribe","sounds_like":["co scribe"]}]'

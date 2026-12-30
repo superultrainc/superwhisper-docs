@@ -1,6 +1,7 @@
 ---
 title: "Authentication"
 description: "API key types, scopes, and restrictions. Create, rotate, and revoke keys over HTTP, and mint short-lived tokens that are safe in a browser."
+noindex: true
 ---
 
 Authenticate server calls with `Authorization: Bearer <credential>` and give browser clients short-lived tokens.
@@ -168,6 +169,6 @@ curl --fail-with-body --silent --show-error \
 - **`ttl_s`**. Integer, 30 to 900. How long the token can start new requests. Default: `60`.
 - **`max_session_s`**. Integer, 10 to 14,400. Clamped to the account's stream limit. Default: `1800`.
 
-The response includes `token`, `expires_at`, `ttl_s`, `scope`, `max_session_s`, `url` (`https://speech.superwhisper.com`), and `ws_url` (`wss://speech.superwhisper.com/v1/stream`). `environment` identifies a `live` or `test` key, and `test_key_billing` is `same_as_live`. Treat tokens as opaque. Read `expires_at` from the response and the live session limit from `ready`.
+The response includes `token`, `expires_at`, `ttl_s`, `scope`, `max_session_s`, `url` (`https://voice.superwhisper.com`), and `ws_url` (`wss://voice.superwhisper.com/v1/stream`). `environment` identifies a `live` or `test` key, and `test_key_billing` is `same_as_live`. Treat tokens as opaque. Read `expires_at` from the response and the live session limit from `ready`.
 
 For browser apps outside the allowed Superwhisper and loopback origins, proxy batch uploads through your server. For live browser audio, open `ws_url` with `["bearer", token]` as the WebSocket subprotocol list, or use the `?token=` handshake parameter for the ephemeral token. Redact handshake URLs and credential headers in logs. Keep secret keys on your server and mint each token immediately before connecting. See the [browser quickstart](/speech-api/quickstart#stream-live-audio-from-a-browser) for the full flow.

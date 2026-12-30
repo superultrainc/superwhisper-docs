@@ -2,6 +2,7 @@
 title: "Speech API quickstart"
 sidebarTitle: "Quickstart"
 description: "Transcribe your first file, then stream live audio with an ephemeral token."
+noindex: true
 ---
 
 import SpeechTokenServer from '/snippets/speech-token-server.mdx';
@@ -15,7 +16,7 @@ Create a secret key at [console.superwhisper.com](https://console.superwhisper.c
 
 ```bash curl
 curl --fail-with-body --silent --show-error \
-  "https://speech.superwhisper.com/v1/transcribe" \
+  "https://voice.superwhisper.com/v1/transcribe" \
   -H "Authorization: Bearer $SUPERWHISPER_API_KEY" \
   -F file=@audio.ogg
 ```
@@ -27,7 +28,7 @@ import { readFile } from "node:fs/promises";
 const form = new FormData();
 form.append("file", new Blob([await readFile("audio.ogg")], { type: "audio/ogg" }), "audio.ogg");
 
-const response = await fetch("https://speech.superwhisper.com/v1/transcribe", {
+const response = await fetch("https://voice.superwhisper.com/v1/transcribe", {
   method: "POST",
   headers: { Authorization: `Bearer ${process.env.SUPERWHISPER_API_KEY}` },
   body: form,
@@ -44,7 +45,7 @@ import httpx
 
 with open("audio.ogg", "rb") as audio:
     response = httpx.post(
-        "https://speech.superwhisper.com/v1/transcribe",
+        "https://voice.superwhisper.com/v1/transcribe",
         headers={"Authorization": f"Bearer {os.environ['SUPERWHISPER_API_KEY']}"},
         files={"file": ("audio.ogg", audio, "audio/ogg")},
         timeout=600,
@@ -88,8 +89,8 @@ curl --fail-with-body --silent --show-error \
   "ttl_s": 60,
   "scope": "realtime",
   "max_session_s": 1800,
-  "url": "https://speech.superwhisper.com",
-  "ws_url": "wss://speech.superwhisper.com/v1/stream",
+  "url": "https://voice.superwhisper.com",
+  "ws_url": "wss://voice.superwhisper.com/v1/stream",
   "environment": "live",
   "test_key_billing": "same_as_live"
 }

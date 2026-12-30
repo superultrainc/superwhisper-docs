@@ -2,6 +2,7 @@
 title: "Transcript formatting"
 sidebarTitle: "Formatting"
 description: "Clean up a transcript with presets or rewrite it with your own prompt."
+noindex: true
 ---
 
 Set `formatting` to `clean` for Superformat presets with S1-Language, or `custom` to give S1-Language your own instructions.
@@ -10,7 +11,7 @@ Set `formatting` to `clean` for Superformat presets with S1-Language, or `custom
 
 ```bash Clean
 curl --fail-with-body --silent --show-error \
-  "https://speech.superwhisper.com/v1/transcribe" \
+  "https://voice.superwhisper.com/v1/transcribe" \
   -H "Authorization: Bearer $SUPERWHISPER_API_KEY" \
   -F file=@audio.ogg \
   -F 'formatting={"type":"clean","level":"standard","tone":"balanced"}'
@@ -18,7 +19,7 @@ curl --fail-with-body --silent --show-error \
 
 ```bash Custom
 curl --fail-with-body --silent --show-error \
-  "https://speech.superwhisper.com/v1/transcribe" \
+  "https://voice.superwhisper.com/v1/transcribe" \
   -H "Authorization: Bearer $SUPERWHISPER_API_KEY" \
   -F file=@audio.ogg \
   -F 'formatting={"type":"custom","prompt":"Use one bullet per action item."}'

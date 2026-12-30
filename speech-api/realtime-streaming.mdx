@@ -1,11 +1,12 @@
 ---
 title: "Realtime streaming"
 description: "Send live audio over WebSocket and read partial text, speaker utterances and the final transcript."
+noindex: true
 ---
 
 import SpeechBrowserStream from '/snippets/speech-browser-stream.mdx';
 
-Connect to `wss://speech.superwhisper.com/v1/stream`, send a JSON `config` frame, then stream binary audio after the server sends `ready`.
+Connect to `wss://voice.superwhisper.com/v1/stream`, send a JSON `config` frame, then stream binary audio after the server sends `ready`.
 
 This Node 22 example streams `audio.pcm` at real-time speed. To create the fixture, run `ffmpeg -i audio.wav -ac 1 -ar 16000 -f s16le audio.pcm`. Export a secret key with the `tokens:ephemeral` and `transcribe:realtime` scopes as `SUPERWHISPER_API_KEY`.
 
