@@ -168,6 +168,6 @@ curl "https://api.superwhisper.com/v1/usage?from=2026-12-01&to=2026-12-31" \
 
 The filters apply to `daily` only. Balance and month-to-date spend always cover the whole account. `_cents` values are rounded down to whole cents, so sum `cost_microcents` for exact totals. `daily` has one row per day, project, key, and `sku`.
 
-- **`billing_mode`**. `prepaid`, or `postpaid` for invoiced accounts. `balance_cents` is `0` for `postpaid`.
+- **`billing_mode`**. `prepaid`.
 - **`status`**. `active`, `exhausted` (no credits left), `suspended` (contact support).
 - **`tier`**. `free`, `build`, `scale`, `enterprise`. See [account limits](/speech-api/errors-and-limits#account-limits).

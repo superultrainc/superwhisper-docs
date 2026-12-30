@@ -1104,13 +1104,11 @@
           "billing_mode": {
             "type": "string",
             "enum": [
-              "prepaid",
-              "postpaid"
+              "prepaid"
             ]
           },
           "balance_cents": {
-            "type": "integer",
-            "description": "0 for postpaid accounts."
+            "type": "integer"
           },
           "monthly_hard_cap_cents": {
             "type": [
