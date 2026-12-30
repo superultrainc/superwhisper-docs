@@ -8,7 +8,7 @@ Read the HTTP status and `error.code` to decide whether to correct the request, 
 
 ```bash
 curl --fail-with-body --silent --show-error \
-  "https://voice.superwhisper.com/v1/transcribe" \
+  "https://voice.superwhisper.com/v1/batch" \
   -H "Authorization: Bearer $SUPERWHISPER_API_KEY" \
   -F file=@audio.ogg
 ```

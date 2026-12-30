@@ -27,8 +27,8 @@ Test keys run on the same models, draw on the same credits, and are billed at th
 
 When you omit `scopes` for a secret key created without a parent key, such as in the Developer Console, the new key gets the scopes marked as default below.
 
-- **`transcribe:batch`**. `POST /v1/transcribe`. Included by default.
-- **`transcribe:realtime`**. `WSS /v1/stream`. Included by default.
+- **`transcribe:batch`**. `POST /v1/batch`. Included by default.
+- **`transcribe:realtime`**. `WSS /v1/realtime`. Included by default.
 - **`tokens:ephemeral`**. `POST /v1/tokens/ephemeral`. Included by default.
 - **`vocab:write`**. Reserved. No public endpoint needs it yet. Included by default.
 - **`models:read`**. `GET /v1/models`, `GET /v1/pricing`. Included by default.
@@ -169,6 +169,6 @@ curl --fail-with-body --silent --show-error \
 - **`ttl_s`**. Integer, 30 to 900. How long the token can start new requests. Default: `60`.
 - **`max_session_s`**. Integer, 10 to 14,400. Clamped to the account's stream limit. Default: `1800`.
 
-The response includes `token`, `expires_at`, `ttl_s`, `scope`, `max_session_s`, `url` (`https://voice.superwhisper.com`), and `ws_url` (`wss://voice.superwhisper.com/v1/stream`). `environment` identifies a `live` or `test` key, and `test_key_billing` is `same_as_live`. Treat tokens as opaque. Read `expires_at` from the response and the live session limit from `ready`.
+The response includes `token`, `expires_at`, `ttl_s`, `scope`, `max_session_s`, `url` (`https://voice.superwhisper.com`), and `ws_url` (`wss://voice.superwhisper.com/v1/realtime`). `environment` identifies a `live` or `test` key, and `test_key_billing` is `same_as_live`. Treat tokens as opaque. Read `expires_at` from the response and the live session limit from `ready`.
 
-For browser apps outside the allowed Superwhisper and loopback origins, proxy batch uploads through your server. For live browser audio, open `ws_url` with `["bearer", token]` as the WebSocket subprotocol list, or use the `?token=` handshake parameter for the ephemeral token. Redact handshake URLs and credential headers in logs. Keep secret keys on your server and mint each token immediately before connecting. See the [browser quickstart](/speech-api/quickstart#stream-live-audio-from-a-browser) for the full flow.
+For browser apps outside the allowed Superwhisper and loopback origins, proxy batch uploads through your server. For live browser audio, authenticate with `new WebSocket(ws_url, ["bearer", token])` (`Sec-WebSocket-Protocol: bearer, <token>`). Server clients can also send `Authorization: Bearer <credential>`. Redact credential headers in logs. Keep secret keys on your server and mint each token immediately before connecting. See the [browser quickstart](/speech-api/quickstart#stream-live-audio-from-a-browser) for the full flow.

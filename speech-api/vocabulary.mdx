@@ -8,7 +8,7 @@ Send `vocabulary` to help speech recognition spell names and technical terms cor
 
 ```bash
 curl --fail-with-body --silent --show-error \
-  "https://voice.superwhisper.com/v1/transcribe" \
+  "https://voice.superwhisper.com/v1/batch" \
   -H "Authorization: Bearer $SUPERWHISPER_API_KEY" \
   -F file=@audio.ogg \
   -F 'vocabulary=[{"term":"Superwhisper"},{"term":"CoScribe","sounds_like":["co scribe"]}]'

@@ -6,7 +6,7 @@ noindex: true
 
 import SpeechBrowserStream from '/snippets/speech-browser-stream.mdx';
 
-Connect to `wss://voice.superwhisper.com/v1/stream`, send a JSON `config` frame, then stream binary audio after the server sends `ready`.
+Connect to `wss://voice.superwhisper.com/v1/realtime`, send a JSON `config` frame, then stream binary audio after the server sends `ready`.
 
 This Node 22 example streams `audio.pcm` at real-time speed. To create the fixture, run `ffmpeg -i audio.wav -ac 1 -ar 16000 -f s16le audio.pcm`. Export a secret key with the `tokens:ephemeral` and `transcribe:realtime` scopes as `SUPERWHISPER_API_KEY`.
 
@@ -70,10 +70,9 @@ socket.onclose = ({ code, reason }) => {
 
 ## Connect and authenticate
 
-A server-side WebSocket client can send `Authorization: Bearer <credential>` with a secret key scoped to `transcribe:realtime` or an ephemeral token scoped to `realtime` or `all`. Browsers use an [ephemeral token](/speech-api/authentication#ephemeral-tokens) with either:
+Server-side WebSocket clients can send `Authorization: Bearer <credential>` with a secret key scoped to `transcribe:realtime` or an ephemeral token scoped to `realtime` or `all`.
 
-- `new WebSocket(ws_url, ["bearer", token])`, which sends `Sec-WebSocket-Protocol: bearer, <token>`. The server selects `bearer`.
-- `new WebSocket(ws_url + "?token=" + encodeURIComponent(token))`. Redact the handshake URL from logs, telemetry and captures.
+Browser clients authenticate with an [ephemeral token](/speech-api/authentication#ephemeral-tokens) via the WebSocket subprotocol list: `new WebSocket(ws_url, ["bearer", token])`, which sends `Sec-WebSocket-Protocol: bearer, <token>`. The server selects `bearer`. Redact credential headers (`Authorization` and `Sec-WebSocket-Protocol`) from logs, telemetry, and captures.
 
 ## Config frame
 

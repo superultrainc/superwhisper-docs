@@ -4,7 +4,7 @@
     "title": "Superwhisper Speech API",
     "version": "1.0.0",
     "summary": "Speech to text over HTTP and WebSocket.",
-    "description": "Transcribe files, mint ephemeral tokens, and manage keys. For live audio, connect to wss://voice.superwhisper.com/v1/stream and send StreamConfigFrame first. See https://superwhisper.com/docs/speech-api/realtime-streaming.md for the WebSocket protocol."
+    "description": "Transcribe files, mint ephemeral tokens, and manage keys. For live audio, connect to wss://voice.superwhisper.com/v1/realtime and send StreamConfigFrame first. See https://superwhisper.com/docs/speech-api/realtime-streaming.md for the WebSocket protocol."
   },
   "externalDocs": {
     "description": "Speech API docs",
@@ -44,7 +44,7 @@
     }
   ],
   "paths": {
-    "/v1/transcribe": {
+    "/v1/batch": {
       "post": {
         "operationId": "createTranscription",
         "summary": "Transcribe a file",
@@ -836,7 +836,7 @@
           "ws_url": {
             "type": "string",
             "format": "uri",
-            "const": "wss://voice.superwhisper.com/v1/stream"
+            "const": "wss://voice.superwhisper.com/v1/realtime"
           },
           "environment": {
             "type": "string",

@@ -8,7 +8,7 @@ noindex: true
 import SpeechTokenServer from '/snippets/speech-token-server.mdx';
 import SpeechBrowserStream from '/snippets/speech-browser-stream.mdx';
 
-Send an audio file to `POST /v1/transcribe` and read the transcript from `text`.
+Send an audio file to `POST /v1/batch` and read the transcript from `text`.
 
 Create a secret key at [console.superwhisper.com](https://console.superwhisper.com) and export it as `SUPERWHISPER_API_KEY` on your server or in your local shell. The full key is shown once. Use an Ogg Opus file named `audio.ogg`.
 
@@ -16,7 +16,7 @@ Create a secret key at [console.superwhisper.com](https://console.superwhisper.c
 
 ```bash curl
 curl --fail-with-body --silent --show-error \
-  "https://voice.superwhisper.com/v1/transcribe" \
+  "https://voice.superwhisper.com/v1/batch" \
   -H "Authorization: Bearer $SUPERWHISPER_API_KEY" \
   -F file=@audio.ogg
 ```
@@ -28,7 +28,7 @@ import { readFile } from "node:fs/promises";
 const form = new FormData();
 form.append("file", new Blob([await readFile("audio.ogg")], { type: "audio/ogg" }), "audio.ogg");
 
-const response = await fetch("https://voice.superwhisper.com/v1/transcribe", {
+const response = await fetch("https://voice.superwhisper.com/v1/batch", {
   method: "POST",
   headers: { Authorization: `Bearer ${process.env.SUPERWHISPER_API_KEY}` },
   body: form,
@@ -45,7 +45,7 @@ import httpx
 
 with open("audio.ogg", "rb") as audio:
     response = httpx.post(
-        "https://voice.superwhisper.com/v1/transcribe",
+        "https://voice.superwhisper.com/v1/batch",
         headers={"Authorization": f"Bearer {os.environ['SUPERWHISPER_API_KEY']}"},
         files={"file": ("audio.ogg", audio, "audio/ogg")},
         timeout=600,
@@ -90,7 +90,7 @@ curl --fail-with-body --silent --show-error \
   "scope": "realtime",
   "max_session_s": 1800,
   "url": "https://voice.superwhisper.com",
-  "ws_url": "wss://voice.superwhisper.com/v1/stream",
+  "ws_url": "wss://voice.superwhisper.com/v1/realtime",
   "environment": "live",
   "test_key_billing": "same_as_live"
 }
