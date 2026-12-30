@@ -1,0 +1,27 @@
+---
+title: "Vocabulary"
+description: "Supply preferred spellings and pronunciations for names and technical terms."
+noindex: true
+---
+
+Send `vocabulary` to help speech recognition spell names and technical terms correctly.
+
+```bash
+curl --fail-with-body --silent --show-error \
+  "https://voice.superwhisper.com/v1/batch" \
+  -H "Authorization: Bearer $SUPERWHISPER_API_KEY" \
+  -F file=@audio.ogg \
+  -F 'vocabulary=[{"term":"Superwhisper"},{"term":"CoScribe","sounds_like":["co scribe"]}]'
+```
+
+Each item has a non-empty `term` with the desired spelling. Add optional `sounds_like` strings for pronunciation hints. Write the hints as they sound in the spoken language. The server derives phonetic pronunciations from them.
+
+Each `term` and `sounds_like` string can contain up to 128 characters. A term can have up to 10 `sounds_like` entries, including hints supplied in repeated items for that term. Each vocabulary list can contain up to 2,000 terms and pronunciations combined. Count each term and each hint separately. Batch also counts generated spoken-letter pronunciations for acronyms.
+
+For live audio, include the same array in the [initial `config` frame](/speech-api/realtime-streaming#config-frame). To replace the list after the server sends `ready`, send a JSON text message:
+
+```json
+{"type":"vocabulary","vocabulary":[{"term":"CoScribe","sounds_like":["co scribe"]}]}
+```
+
+Send an empty array to clear the list. Use vocabulary for recognition hints. For exact substitutions, apply them to the returned `text` in your client code.

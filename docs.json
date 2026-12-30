@@ -2,6 +2,9 @@
   "$schema": "https://mintlify.com/docs.json",
   "theme": "mint",
   "name": "Superwhisper",
+  "api": {
+    "openapi": "speech-api/openapi.json"
+  },
   "integrations": {
     "ga4": {
       "measurementId": "G-MYXWDXVGEM"
@@ -184,6 +187,37 @@
               },
               "enterprise/billing",
               "enterprise/usage-analytics"
+            ]
+          }
+        ]
+      },
+      {
+        "anchor": "Speech API",
+        "icon": "waveform-lines",
+        "hidden": true,
+        "groups": [
+          {
+            "group": "Get started",
+            "pages": [
+              "speech-api/overview",
+              "speech-api/quickstart"
+            ]
+          },
+          {
+            "group": "Guides",
+            "pages": [
+              "speech-api/authentication",
+              "speech-api/batch-transcription",
+              "speech-api/realtime-streaming",
+              "speech-api/formatting",
+              "speech-api/vocabulary"
+            ]
+          },
+          {
+            "group": "Reference",
+            "pages": [
+              "speech-api/models-and-pricing",
+              "speech-api/errors-and-limits"
             ]
           }
         ]

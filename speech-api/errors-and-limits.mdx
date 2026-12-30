@@ -1,0 +1,145 @@
+---
+title: "Errors and limits"
+description: "Every Speech API error code with its HTTP status and fix, which errors to retry, rate limits by tier, concurrency, and session length."
+noindex: true
+---
+
+Read the HTTP status and `error.code` to decide whether to correct the request, wait, or stop.
+
+```bash
+curl --fail-with-body --silent --show-error \
+  "https://voice.superwhisper.com/v1/batch" \
+  -H "Authorization: Bearer $SUPERWHISPER_API_KEY" \
+  -F file=@audio.ogg
+```
+
+## Error format
+
+Most HTTP errors return a JSON `error` object.
+
+```json
+{
+  "error": {
+    "code": "rate_limited",
+    "message": "Developer API rate limit exceeded for tier",
+    "retry_after_s": 60
+  }
+}
+```
+
+- **`code`**. Stable. Branch on this.
+- **`message`**. For people. The wording can change.
+- **`request_id`**. Present on some errors. Include it when you contact support.
+- **`retry_after_s`**. Seconds to wait, when known. It can be missing or `null`. The `Retry-After` header has the same value.
+
+On the WebSocket, errors arrive as [close codes](/speech-api/realtime-streaming#close-codes).
+
+## Error codes
+
+- **`401` `invalid_api_key`**. The credential is missing, malformed, or unknown. The speech host (`voice.superwhisper.com`) also returns this code if the account is suspended. Do not retry. Check that the header is `Authorization: Bearer <key>` and that the variable is set and complete. Contact support if the account is suspended.
+- **`401` `key_revoked`**. The key was revoked or the speech host cached a denial after its spend cap was reached. Check the cap and key status before replacing the credential.
+- **`401` `key_expired`**. The key passed `expires_at`, or the `swk1` token passed its TTL. For a token, mint a new one and retry once. For a key, create a new one.
+- **`403` `insufficient_scope`**. The key lacks the scope named in `message`. Use a key with that scope. The control plane (`api.superwhisper.com`) also returns this code if the account is suspended. Contact support if the account is suspended.
+- **`403` `publishable_key_not_allowed`**. A `pk_sw_` key was used where a secret key is needed. Use an `sk_sw_` key on a server, or a `swk1` token in a browser.
+- **`403` `region_not_allowed`**. The request conflicts with a region restriction on the key. Use a key that allows the request.
+- **`403` `model_not_allowed`**. The key or token excludes the speech endpoint's engine. Use a key that allows the engine.
+- **`403` `ip_not_allowed`**. Your IP is not in the key's `allowed_ips`. Call from an allowed address, or create a key that includes this one.
+- **`402` `quota_exhausted`**. Out of credits, or a monthly cap was reached. Stop sending and check `GET /v1/usage`. Add credits or raise the cap in the console. On speech hosts that already cached a denial, access can take up to 1 hour to resume for an exhausted account and up to 24 hours for a key over its cap.
+- **`429` `rate_limited`**. Too many control plane requests, or too many concurrent speech requests. Wait for `Retry-After` seconds, then retry. Lower your concurrency.
+- **`400` `invalid_request`**. A field is missing or has a bad value. Fix the field named in `message`. Do not retry the same request.
+- **`404` `not_found`**. The key or project id does not exist on this account. List keys with `GET /v1/keys` and use an id from there.
+- **`500`, `503` `internal_error`**. Something failed on our side. Retry with backoff. After 5 tries, contact support.
+
+Speech requests can also return these codes in `error.code`.
+
+- **`413` `invalid_request`**. The batch audio is longer than 4 hours. Split the file.
+- **`503` `server_busy`**. The service is full or starting up, transcription was incomplete, or batch diarization or formatting failed. Use bounded backoff and wait at least as long as `Retry-After` or `error.retry_after_s` specifies. If diarization or formatting failed and that feature is optional, you can retry without it.
+
+If a batch `503` occurs after speech recognition completes, such as when diarization or formatting fails, the completed audio duration is metered once for that request. A retry that completes speech recognition is billed for that pass too.
+
+## Retries
+
+Retry `429`, `500`, `502`, `503`, `504`, and network errors. Use exponential backoff with jitter, and never wait less than `Retry-After`. Never retry `400`, `401`, `402`, or `403` unchanged: the answer will be the same.
+
+Do not blindly retry `POST /v1/keys` or a rotation after a network error. The first call may have worked. List your keys first.
+
+<CodeGroup>
+
+```ts TypeScript
+const RETRYABLE = new Set([429, 500, 502, 503, 504]);
+
+export async function fetchWithRetry(
+  url: string,
+  init: RequestInit = {},
+  attempts = 5,
+): Promise<Response> {
+  for (let attempt = 1; ; attempt++) {
+    let retryAfter = 0;
+    try {
+      const response = await fetch(url, init);
+      if (!RETRYABLE.has(response.status) || attempt === attempts) return response;
+      retryAfter = Number(response.headers.get("retry-after")) || 0;
+      await response.body?.cancel();
+    } catch (error) {
+      if (attempt === attempts) throw error;
+    }
+    const backoff = Math.min(30, 2 ** (attempt - 1)) * (0.5 + Math.random() / 2);
+    await new Promise((resolve) => setTimeout(resolve, Math.max(retryAfter, backoff) * 1000));
+  }
+}
+```
+
+```python Python
+import random
+import time
+
+import httpx
+
+RETRYABLE = {429, 500, 502, 503, 504}
+
+
+def request_with_retry(client: httpx.Client, method: str, url: str, attempts: int = 5, **kwargs) -> httpx.Response:
+    # Pass file contents as bytes, not an open file, so each attempt sends the whole body.
+    for attempt in range(1, attempts + 1):
+        retry_after = 0.0
+        try:
+            response = client.request(method, url, **kwargs)
+            if response.status_code not in RETRYABLE or attempt == attempts:
+                return response
+            retry_after = float(response.headers.get("retry-after", 0))
+        except httpx.TransportError:
+            if attempt == attempts:
+                raise
+        backoff = min(30, 2 ** (attempt - 1)) * random.uniform(0.5, 1)
+        time.sleep(max(retry_after, backoff))
+    raise ValueError("attempts must be at least 1")
+```
+
+</CodeGroup>
+
+## Account limits
+
+- **`free`**. 60 requests per minute.
+- **`build`**. 600 requests per minute.
+- **`scale`**. 3,000 requests per minute.
+- **`enterprise`**. 3,000 requests per minute.
+
+This limit covers `https://api.superwhisper.com/v1`. It is per account, shared by all its keys, and includes minting ephemeral tokens. Going over returns `429` with `Retry-After: 60`.
+
+Each speech host enforces its own per-account concurrency limit:
+
+- **Concurrent speech requests and streams**. Default: 25 per account on each speech host. If exceeded: `429 rate_limited`, or close code `4429`.
+- **Longest stream on the account**. Default: 7,200 seconds. If exceeded: The server finalizes the transcript and closes with `4408` when finalization succeeds.
+
+[`GET /v1/usage`](/speech-api/models-and-pricing#read-usage-and-balance) shows your `tier`. To raise a limit, email [support@superwhisper.com](mailto:support@superwhisper.com).
+
+## Request limits
+
+- **Audio per batch request**. 4 hours.
+- **Time per batch request**. 600 seconds.
+- **Standard stream**. 3,600 seconds. See [session length](/speech-api/realtime-streaming#session-length-and-billing).
+- **`max_session_s` on a token**. 10 to 14,400 seconds, default 1,800.
+- **`ttl_s` on a token**. 30 to 900 seconds, default 60.
+- **Monthly cap, account**. $1 to $100,000.
+- **Monthly cap, one key**. $1 or more.
+- **Rotation grace period**. 0 to 30 days, default 24 hours.

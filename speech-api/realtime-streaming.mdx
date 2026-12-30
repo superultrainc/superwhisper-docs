@@ -1,0 +1,207 @@
+---
+title: "Realtime streaming"
+description: "Send live audio over WebSocket and read partial text, speaker utterances and the final transcript."
+noindex: true
+---
+
+import SpeechBrowserStream from '/snippets/speech-browser-stream.mdx';
+
+Connect to `wss://voice.superwhisper.com/v1/realtime`, send a JSON `config` frame, then stream binary audio after the server sends `ready`.
+
+This Node 22 example streams `audio.pcm` at real-time speed. To create the fixture, run `ffmpeg -i audio.wav -ac 1 -ar 16000 -f s16le audio.pcm`. Export a secret key with the `tokens:ephemeral` and `transcribe:realtime` scopes as `SUPERWHISPER_API_KEY`.
+
+```js stream.mjs
+// Node 22 or later. Save as stream.mjs and run: node stream.mjs
+import { readFile } from "node:fs/promises";
+import { setTimeout as sleep } from "node:timers/promises";
+
+const CHUNK_BYTES = 3200; // 100 ms of 16 kHz mono PCM16
+
+const pcm = await readFile("audio.pcm");
+const minted = await fetch("https://api.superwhisper.com/v1/tokens/ephemeral", {
+  method: "POST",
+  headers: {
+    Authorization: `Bearer ${process.env.SUPERWHISPER_API_KEY}`,
+    "Content-Type": "application/json",
+  },
+  body: JSON.stringify({ scope: "realtime" }),
+});
+if (!minted.ok) throw new Error(`Token request failed: ${minted.status}`);
+const { token, ws_url } = await minted.json();
+const socket = new WebSocket(ws_url, ["bearer", token]);
+let gotFinal = false;
+
+socket.onopen = () => {
+  socket.send(JSON.stringify({ type: "config", codec: "pcm16" }));
+};
+
+socket.onmessage = async ({ data }) => {
+  const frame = JSON.parse(data);
+  if (frame.type === "ready") {
+    for (let offset = 0; offset < pcm.length; offset += CHUNK_BYTES) {
+      if (socket.readyState !== WebSocket.OPEN) return;
+      socket.send(pcm.subarray(offset, offset + CHUNK_BYTES));
+      await sleep(100);
+    }
+    if (socket.readyState === WebSocket.OPEN) {
+      socket.send(JSON.stringify({ type: "finish" }));
+    }
+  } else if (frame.type === "final") {
+    gotFinal = true;
+    console.log(frame.text);
+    if (frame.formatting_error === "formatting_failed") {
+      console.warn("Formatting failed. The transcript is unformatted.");
+    }
+  } else if (frame.type === "error") {
+    console.error(frame.code ?? "stream_error");
+  }
+};
+socket.onclose = ({ code, reason }) => {
+  if (!gotFinal || code !== 1000) {
+    if (code === 4408 && gotFinal) {
+      console.error("Session time limit reached. Resume with the remaining audio.");
+    } else {
+      console.error(`Stream closed: ${code} ${code === 4403 ? reason : ""}`.trim());
+    }
+    process.exitCode = 1;
+  }
+};
+```
+
+## Connect and authenticate
+
+Server-side WebSocket clients can send `Authorization: Bearer <credential>` with a secret key scoped to `transcribe:realtime` or an ephemeral token scoped to `realtime` or `all`.
+
+Browser clients authenticate with an [ephemeral token](/speech-api/authentication#ephemeral-tokens) via the WebSocket subprotocol list: `new WebSocket(ws_url, ["bearer", token])`, which sends `Sec-WebSocket-Protocol: bearer, <token>`. The server selects `bearer`. Redact credential headers (`Authorization` and `Sec-WebSocket-Protocol`) from logs, telemetry, and captures.
+
+## Config frame
+
+Send `config` as the first text message after the socket opens. Send session options in that message.
+
+```json
+{
+  "type": "config",
+  "codec": "opus",
+  "languages": ["en", "es"],
+  "vocabulary": [{"term": "CoScribe", "sounds_like": ["co scribe"]}],
+  "diarize": true,
+  "word_timestamps": true,
+  "formatting": {"type": "clean", "level": "light", "tone": "semi-formal"}
+}
+```
+
+- **`type`**. `config`. Required.
+- **`codec`**. `opus` or `pcm16`. Default: `opus`.
+- **`languages`**. Non-empty list of ISO 639-1 codes, or `["auto"]`. Default: `["auto"]`.
+- **`vocabulary`**. List of [vocabulary items](/speech-api/vocabulary). Up to 2,000 terms and pronunciation hints combined, with up to 10 hints per term and 128 characters per term or hint. Default: `[]`.
+- **`diarize`**. Boolean. Enables `speakers` frames. Default: `false`.
+- **`word_timestamps`**. Boolean. Includes `words` in `final`. Default: `false`.
+- **`formatting`**. One [formatting object](/speech-api/formatting). A custom `prompt` can contain up to 32,768 characters. Default: Raw transcript.
+
+## Send audio and finish
+
+Wait for `ready` before sending audio. Its `max_session_s` is the effective session limit.
+
+- **`opus`**. One raw mono Opus packet per message. Pace messages to match the packet duration. Send packets without Ogg container headers.
+- **`pcm16`**. Signed 16-bit little-endian mono PCM at 16 kHz, without a WAV header. Send 100 to 200 ms per message (3,200 to 6,400 bytes) at real-time speed.
+
+Send `{"type":"vocabulary","vocabulary":[{"term":"CoScribe"}]}` as a text message after `ready` to replace the vocabulary mid-stream. The same vocabulary limits apply.
+
+End the session with the text message `{"type":"finish"}`. Wait for `final` before closing your client. The server closes a completed session with code `1000`.
+
+## Read transcript frames
+
+Every server frame is JSON with a `type`. Read the fields your client uses and allow additional fields and frame types.
+
+### Update
+
+Replace the partial transcript on screen with `text` each time an `update` arrives.
+
+```json
+{
+  "type": "update",
+  "confirmed": "Move the review",
+  "confirmed_delta": "review",
+  "tail": "to Tuesday",
+  "text": "Move the review to Tuesday"
+}
+```
+
+### Speakers
+
+With `diarize: true`, `speakers` frames provide newly available speaker-labelled utterances. Append them to your list. Times are in seconds.
+
+```json
+{
+  "type": "speakers",
+  "through_s": 2.40,
+  "utterances": [
+    { "speaker": "0", "start": 0.12, "end": 2.40, "text": "Move the review to Tuesday." }
+  ]
+}
+```
+
+### Final
+
+Read the final transcript from `text` and the transcript before formatting from `raw_text`. The server includes `words` in this frame only when `word_timestamps` is true.
+
+```json
+{
+  "type": "final",
+  "text": "Move the review to Tuesday.",
+  "raw_text": "Move the review to Tuesday",
+  "language": "en",
+  "audio_s": 2.48,
+  "audio_processed_s": 2.31
+}
+```
+
+If formatting fails, `final` still arrives. Both `text` and `raw_text` contain the raw transcript, and `formatting_error` is `"formatting_failed"`. For a stream ended with `finish`, the server then closes normally with `1000`. Use the raw transcript and surface the formatting failure to your users.
+
+```json
+{
+  "type": "final",
+  "text": "Move the review to Tuesday",
+  "raw_text": "Move the review to Tuesday",
+  "language": "en",
+  "audio_s": 2.48,
+  "audio_processed_s": 2.31,
+  "formatting_error": "formatting_failed"
+}
+```
+
+### Error
+
+An `error` frame may include a machine-readable `code`. Use it with the close code to decide how to recover. An initial `invalid_config` closes the stream with `4400`. A malformed control message after `ready` returns `invalid_request` and leaves the stream open.
+
+```json
+{
+  "type": "error",
+  "code": "quota_exhausted",
+  "message": "Developer wallet balance exhausted",
+  "retry_after_s": null
+}
+```
+
+## Close codes
+
+- **`1000`**. Stream finished. Use the `final` transcript.
+- **`1011`**. Server error. Reconnect with backoff.
+- **`1013`**. Server busy or warming up. Reconnect with backoff.
+- **`4400`**. Invalid config or audio. Fix the config or encoder before reconnecting.
+- **`4401`**. Missing, invalid, expired or revoked credential. Check key status and spend cap, then mint a new token once if access is available.
+- **`4402`**. Quota exhausted: the account is out of credits, or a spend cap was reached. Check the balance and caps before reconnecting. A speech host can cache an account denial for up to 1 hour, even after you add credits or raise the cap.
+- **`4403`**. The developer credential lacks access. Read the close reason for the access code and fix permissions. Consumer sessions can also receive this code when metering is unavailable.
+- **`4408`**. Session reached its time limit. Use `final` if received and open a new session to continue.
+- **`4413`**. Audio arrived too quickly. Pace messages at real-time speed.
+- **`4429`**. Concurrency limit reached. Close another stream or wait and retry.
+
+## Session length and billing
+
+A standard stream lasts up to 3,600 seconds. The server allows 10 seconds for the initial `config` frame. The account limit and the token's `max_session_s` can shorten it. Read the effective limit from `ready`. You pay for audio sent, including silence. Open time without audio is free. See [rates](/speech-api/models-and-pricing#read-your-rates).
+
+## Stream from a browser
+
+Add the authenticated `POST /api/speech-token` route from the [quickstart](/speech-api/quickstart#mint-a-token-on-your-server). This example captures audio directly as PCM16. If the browser cannot create a 16 kHz microphone context, resample to 16 kHz before sending PCM16.
+
+<SpeechBrowserStream />

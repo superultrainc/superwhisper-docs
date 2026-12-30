@@ -1,0 +1,37 @@
+---
+title: "Transcript formatting"
+sidebarTitle: "Formatting"
+description: "Clean up a transcript with presets or rewrite it with your own prompt."
+noindex: true
+---
+
+Set `formatting` to `clean` for Superformat presets with S1-Language, or `custom` to give S1-Language your own instructions.
+
+<CodeGroup>
+
+```bash Clean
+curl --fail-with-body --silent --show-error \
+  "https://voice.superwhisper.com/v1/batch" \
+  -H "Authorization: Bearer $SUPERWHISPER_API_KEY" \
+  -F file=@audio.ogg \
+  -F 'formatting={"type":"clean","level":"standard","tone":"balanced"}'
+```
+
+```bash Custom
+curl --fail-with-body --silent --show-error \
+  "https://voice.superwhisper.com/v1/batch" \
+  -H "Authorization: Bearer $SUPERWHISPER_API_KEY" \
+  -F file=@audio.ogg \
+  -F 'formatting={"type":"custom","prompt":"Use one bullet per action item."}'
+```
+
+</CodeGroup>
+
+Use `text` for the formatted batch transcript and `raw_text` for the original wording. In a live session, put the same formatting object in the [initial `config` frame](/speech-api/realtime-streaming#config-frame) and read the result from `final`.
+
+- **`clean`** accepts an optional `level` of `light` (default), `standard`, or `heavy` and an optional `tone` of `casual`, `semi-casual`, `balanced`, `semi-formal` (default), or `formal`.
+- **`custom`** requires a non-empty `prompt` string of at most 32,768 characters in batch and realtime requests.
+
+Supply only the fields listed for the selected type. Leave the entire `formatting` field out for raw speech recognition. See [pricing](/speech-api/models-and-pricing#pricing) for usage charges.
+
+If a batch transcript and its formatting prompt together exceed the context window, the request returns `400 invalid_request` after speech recognition is metered, so split long recordings or omit `formatting` when you only need the raw transcript.

@@ -1,0 +1,92 @@
+---
+title: "Batch transcription"
+description: "Transcribe an audio file and request vocabulary, formatting, speaker labels or word timestamps."
+noindex: true
+---
+
+Send an audio file to `POST https://voice.superwhisper.com/v1/batch` and get the transcript in a JSON response.
+
+Authenticate with a secret key with `transcribe:batch`, or an ephemeral token with `batch` or `all` access. Browser apps on other origins should send batch uploads through their own server. This request enables speaker labels and word timestamps.
+
+```bash
+curl --fail-with-body --silent --show-error \
+  "https://voice.superwhisper.com/v1/batch" \
+  -H "Authorization: Bearer $SUPERWHISPER_API_KEY" \
+  -F file=@audio.ogg \
+  -F 'languages=["en"]' \
+  -F 'vocabulary=[{"term":"CoScribe","sounds_like":["co scribe"]}]' \
+  -F diarize=true \
+  -F word_timestamps=true
+```
+
+## Response
+
+```json 200 OK
+{
+  "id": "tr_241db14d74c7492899bc1c92",
+  "text": "Open CoScribe.",
+  "raw_text": "Open CoScribe.",
+  "language": "en",
+  "duration_ms": 1650,
+  "utterances": [
+    { "speaker": "0", "start": 0.12, "end": 1.53, "text": "Open CoScribe." }
+  ],
+  "words": [
+    { "text": "Open", "start": 0.12, "end": 0.48, "score": 0.982, "speaker": "0" },
+    { "text": "CoScribe.", "start": 0.48, "end": 1.53, "score": 0.957, "speaker": "0" }
+  ]
+}
+```
+
+Use `text` for the final transcript. `raw_text` holds the transcript before formatting. `language` is the effective language used for transcription, and `duration_ms` is the audio length in milliseconds. Silent audio returns empty text. With automatic detection, the server can use its default language when it has no detection result.
+
+`utterances` groups speech by speaker. `words` gives individual timings and includes speaker labels when diarization assigns one. `utterances.speaker` is `null` when the speaker is unknown. All `start` and `end` values are in seconds.
+
+## Request fields
+
+Send `multipart/form-data` with one field per option. Serialize each array or object as JSON text, for example with `JSON.stringify` in JavaScript or `json.dumps` in Python. Send booleans as `true` or `false`.
+
+- **`file`**. Ogg Opus recommended. WAV, FLAC, MP3 and Ogg Vorbis also accepted. Required.
+- **`languages`**. A non-empty list of ISO 639-1 language codes, or `["auto"]` for detection. Default: `["auto"]`.
+- **`vocabulary`**. Array of [vocabulary items](/speech-api/vocabulary). Up to 2,000 terms and pronunciations combined, including spoken-letter expansions. Each term can have up to 10 `sounds_like` entries. Each term or hint can contain up to 128 characters. Default: `[]`.
+- **`formatting`**. One [formatting object](/speech-api/formatting). A custom `prompt` can contain up to 32,768 characters. Default: Raw transcript.
+- **`diarize`**. Boolean. Adds `utterances`. Default: `false`.
+- **`word_timestamps`**. Boolean. Adds `words`. Default: `false`.
+
+Convert other containers before upload. For example, to convert M4A to Ogg Opus:
+
+```bash
+ffmpeg -i input.m4a -ac 1 -ar 16000 -c:a libopus audio.ogg
+```
+
+## Limits and billing
+
+The batch limit is 4 hours of audio and 600 seconds of processing time per request. Audio over 4 hours returns HTTP `413` with `error.code` set to `invalid_request`. Split it into shorter files. Each request holds one [concurrent slot](/speech-api/errors-and-limits#account-limits) on its speech host until it returns.
+
+Batch meters audio received, including silence. For each usage event, billing uses the greater of its audio duration or 1 second multiplied by its request count. Use [the rate card](/speech-api/models-and-pricing#read-your-rates) to estimate cost. See [errors and limits](/speech-api/errors-and-limits) for recovery steps.
+
+## Error responses
+
+Batch errors use the standard `error` object. For HTTP `413`, read `error.message` for the audio limit.
+
+```json 413 Content Too Large
+{
+  "error": {
+    "code": "invalid_request",
+    "message": "Audio is 14401.0s; this server accepts at most 14400s per request.",
+    "retry_after_s": null
+  }
+}
+```
+
+When the service cannot complete transcription, it returns HTTP `503` with `server_busy`. Wait at least the number of seconds in the `Retry-After` header or `error.retry_after_s` before retrying.
+
+```json 503 Service Unavailable
+{
+  "error": {
+    "code": "server_busy",
+    "message": "Incomplete transcription",
+    "retry_after_s": 2
+  }
+}
+```

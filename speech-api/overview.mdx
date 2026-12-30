@@ -1,0 +1,28 @@
+---
+title: "Speech API overview"
+sidebarTitle: "Overview"
+description: "Transcribe audio files over HTTP and stream live audio over WebSocket."
+noindex: true
+---
+
+Send an Ogg Opus file to the global speech host and read the transcript from `text`.
+
+```bash
+curl --fail-with-body --silent --show-error \
+  "https://voice.superwhisper.com/v1/batch" \
+  -H "Authorization: Bearer $SUPERWHISPER_API_KEY" \
+  -F file=@audio.ogg
+```
+
+The JSON response contains the transcript in `text`. Create a key in the [Developer Console](https://console.superwhisper.com) and export it as `SUPERWHISPER_API_KEY` before running the request. Ogg Opus is recommended. The [batch guide](/speech-api/batch-transcription) lists the supported formats.
+
+## Endpoints
+
+- **POST** [`https://voice.superwhisper.com/v1/batch`](/speech-api/batch-transcription). Scope: `transcribe:batch`.
+- **WebSocket** [`wss://voice.superwhisper.com/v1/realtime`](/speech-api/realtime-streaming). Scope: `transcribe:realtime`.
+
+The control plane at `https://api.superwhisper.com/v1` handles [keys and tokens](/speech-api/authentication) and [models, rates and usage](/speech-api/models-and-pricing). Send audio directly to the speech host.
+
+## Docs for coding agents
+
+Start with [llms.txt](https://superwhisper.com/docs/llms.txt) for working requests, limits and error handling. Add `.md` to a page URL for Markdown, as in [quickstart.md](https://superwhisper.com/docs/speech-api/quickstart.md). The [OpenAPI 3.1 document](https://superwhisper.com/docs/speech-api/openapi.json) covers the HTTP endpoints and defines the WebSocket configuration payload.

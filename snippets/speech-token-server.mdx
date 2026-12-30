@@ -1,0 +1,96 @@
+<CodeGroup>
+
+```ts TypeScript
+// Call only from an authenticated, rate-limited server route.
+export async function mintSpeechToken() {
+  const response = await fetch("https://api.superwhisper.com/v1/tokens/ephemeral", {
+    method: "POST",
+    headers: {
+      Authorization: `Bearer ${process.env.SUPERWHISPER_API_KEY}`,
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify({ scope: "realtime", ttl_s: 60 }),
+  });
+  if (!response.ok) throw new TokenRequestError(response.status);
+  const body = await response.json();
+  if (!body || typeof body !== "object" || Array.isArray(body)) {
+    throw new Error("Invalid token response");
+  }
+  const { token, ws_url } = body;
+  if (typeof token !== "string" || !token || typeof ws_url !== "string" || !ws_url) {
+    throw new Error("Invalid token response");
+  }
+  return { token, ws_url };
+}
+
+// Export the returned function as POST in your server route.
+export function createSpeechTokenHandler(
+  authorize: (request: Request) => Promise<boolean>,
+) {
+  return async (request: Request): Promise<Response> => {
+    if (!(await authorize(request))) return new Response(null, { status: 403 });
+    try {
+      return Response.json(await mintSpeechToken(), {
+        headers: { "Cache-Control": "no-store" },
+      });
+    } catch (error) {
+      return Response.json({ error: "speech_token_unavailable" }, {
+        status: error instanceof TokenRequestError && error.status === 402 ? 402 : 502,
+      });
+    }
+  };
+}
+
+class TokenRequestError extends Error {
+  constructor(readonly status: number) {
+    super(`Token request failed: ${status}`);
+  }
+}
+```
+
+```python Python
+# pip install fastapi httpx
+from collections.abc import Awaitable, Callable
+import os
+
+import httpx
+from fastapi import Request, Response
+from fastapi.responses import JSONResponse
+
+
+# Call only from an authenticated, rate-limited server route.
+async def mint_speech_token() -> dict[str, str]:
+    async with httpx.AsyncClient(timeout=10) as client:
+        response = await client.post(
+            "https://api.superwhisper.com/v1/tokens/ephemeral",
+            headers={"Authorization": f"Bearer {os.environ['SUPERWHISPER_API_KEY']}"},
+            json={"scope": "realtime", "ttl_s": 60},
+        )
+    response.raise_for_status()
+    body = response.json()
+    if not isinstance(body, dict):
+        raise ValueError("Invalid token response")
+    token, ws_url = body.get("token"), body.get("ws_url")
+    if not isinstance(token, str) or not token or not isinstance(ws_url, str) or not ws_url:
+        raise ValueError("Invalid token response")
+    return {"token": token, "ws_url": ws_url}
+
+
+# Register the returned handler for POST /api/speech-token in your app.
+def create_speech_token_handler(authorize: Callable[[Request], Awaitable[bool]]):
+    async def handler(request: Request) -> Response:
+        if not await authorize(request):
+            return Response(status_code=403)
+        try:
+            data = await mint_speech_token()
+        except httpx.HTTPStatusError as error:
+            status = 402 if error.response.status_code == 402 else 502
+            return JSONResponse({"error": "speech_token_unavailable"}, status_code=status)
+        except (httpx.RequestError, ValueError, KeyError):
+            return JSONResponse({"error": "speech_token_unavailable"}, status_code=502)
+        return JSONResponse(data, headers={"Cache-Control": "no-store"})
+
+    return handler
+```
+
+</CodeGroup>

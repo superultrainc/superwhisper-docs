@@ -1,0 +1,170 @@
+---
+title: "Models and pricing"
+description: "Cloud speech models, per-minute rates, prepaid credits, auto-reload, and spend caps. Read models, rates, usage, and balance over HTTP."
+noindex: true
+---
+
+Read your account's rates with `GET /v1/pricing` before estimating the cost of speech requests.
+
+```bash
+curl --fail-with-body --silent --show-error \
+  "https://api.superwhisper.com/v1/pricing" \
+  -H "Authorization: Bearer $SUPERWHISPER_API_KEY"
+```
+
+## Cloud models
+
+The speech endpoint sets the recognition engine. Batch uses Cohere Transcribe 2B (`cohere-2b`, Apache-2.0) and realtime uses SuperStream-2B Cloud (`s2-realtime`, commercial license). Both support 14 languages: `en`, `fr`, `de`, `es`, `it`, `pt`, `nl`, `pl`, `el`, `ar`, `ja`, `ko`, `zh`, `vi`.
+
+S1-Language (`s1-language`, commercial license) handles transcript rewriting and supports `en`, `es`, `fr`, `de`, `it`, `pt`, `nl`, `ja`, `ko`, `zh`.
+
+### List models
+
+```bash
+curl "https://api.superwhisper.com/v1/models?runtime=cloud" \
+  -H "Authorization: Bearer $SUPERWHISPER_API_KEY"
+```
+
+```json 200 OK (first entry)
+{
+  "models": [
+    {
+      "id": "cohere-2b",
+      "name": "Cohere Transcribe 2B",
+      "family": "cohere",
+      "runtime": "cloud",
+      "streaming": false,
+      "languages": ["en", "fr", "de", "es", "it", "pt", "nl", "pl", "el", "ar", "ja", "ko", "zh", "vi"],
+      "spdx_license": "Apache-2.0",
+      "commercial_ok": true,
+      "attribution_notice": "Cohere Transcribe 2B (Apache-2.0)",
+      "size_bytes": null,
+      "sha256": null,
+      "download_url": null
+    }
+  ]
+}
+```
+
+- **`runtime`**. `all`, `cloud`, `local`. Default: `all`.
+- **`include_non_commercial`**. `true`, `false`. Default: `false`.
+
+Send `runtime=cloud`. Without it, the list also includes local models, which you download and run yourself.
+
+## Pricing
+
+- **`asr_batch_seconds`**. Audio second, with a floor for each usage event. Default: 7,000 microcents per billing unit ($0.0042 per minute).
+- **`asr_realtime_seconds`**. Audio second, with no minimum. Default: 10,000 microcents per billing unit ($0.0060 per minute).
+
+Audio is metered in milliseconds, including silence. For each batch usage event, billing uses the greater of its audio duration or 1 second multiplied by its request count. A dollar is 100,000,000 microcents. Applied add-ons such as `format`, `tone`, `vocab` and `diarize` stack on the audio rate when their configured rate is nonzero.
+
+If a batch request returns `503` after speech recognition completes, the audio duration is metered once for that request. This can happen when diarization or formatting fails. A retry that completes speech recognition is billed for that pass too.
+
+### Read your rates
+
+Rates may differ by account. The pricing request at the top of this page returns the rate card to use. This is an example response at the defaults:
+
+```json 200 OK
+{
+  "currency": "usd",
+  "test_key_billing": "same_as_live",
+  "base_rates": {
+    "asr_batch_seconds": 7000,
+    "asr_realtime_seconds": 10000
+  },
+  "stacked_addons": {
+    "format": 0,
+    "tone": 0,
+    "vocab": 0,
+    "context": 0,
+    "diarize": 0
+  },
+  "base_rate_units": {
+    "asr_batch_seconds": "second",
+    "asr_realtime_seconds": "second"
+  }
+}
+```
+
+Multiply billable audio seconds by the base microcents per second plus the per-second rates of any applied add-ons. Divide by 100,000,000 to get dollars. At the example batch base rate, 10 minutes costs `600 * 7000 / 100000000`, or $0.0420 before add-ons.
+
+## Billing
+
+Billing is prepaid. You add credits, each request draws them down, and requests stop when they run out. Manage it all in the [console](https://console.superwhisper.com).
+
+### Credits
+
+- **Welcome credits**: new accounts can start with free credits. They are used before the credits you buy. `free_credit` in [`GET /v1/usage`](#read-usage-and-balance) shows what you were granted and what is left.
+- **Top-ups**: add credits by card through Stripe.
+- **Empty balance**: requests return `402 quota_exhausted` when you run out of credits. A request that is already running can take the balance below zero.
+
+### Auto-reload
+
+Auto-reload is off by default. When available for your prepaid account, save a payment method at checkout and enable auto-reload to top up when your balance falls below a threshold. Read `wallet.auto_topup_available` and `wallet.auto_topup_status` in the usage response. The status indicates readiness, a missing payment method, a pending or failed payment, or an unavailable feature.
+
+- **Balance threshold**. Starting value: $5. Allowed: $0 to $10,000.
+- **Amount to add**. Starting value: $25. Allowed: $5 to $10,000, and at least the threshold.
+
+### Monthly hard cap
+
+The hard cap is off by default. Set one between $1 and $100,000, and requests stop with `402 quota_exhausted` once the month's spend reaches it, even if you still have credits. Auto-reload does not override it. Months follow UTC.
+
+Speech hosts report usage about every 30 seconds, so spend can pass the cap before requests stop.
+
+You can also cap one key with [`max_monthly_spend_cents`](/speech-api/authentication#restrict-a-key). That cap applies when the key mints an ephemeral token and when it calls the speech host directly.
+
+Check the account balance and caps before resuming after a `402`. Speech hosts cache denials for up to 1 hour for an exhausted account and up to 24 hours for a key over its cap. If a host cached a denial, it may keep blocking requests until the cached denial expires, even after you add credits or raise a cap.
+
+## Read usage and balance
+
+```bash
+curl "https://api.superwhisper.com/v1/usage?from=2026-12-01&to=2026-12-31" \
+  -H "Authorization: Bearer $SUPERWHISPER_API_KEY"
+```
+
+```json 200 OK
+{
+  "account_id": "dev_acc_7d1e4b9c2f6a48d0b3c5e8f7a1920364",
+  "billing_mode": "prepaid",
+  "test_key_billing": "same_as_live",
+  "balance_cents": 2463,
+  "monthly_hard_cap_cents": 5000,
+  "tier": "build",
+  "status": "active",
+  "month_to_date_spend_cents": 37,
+  "wallet": {
+    "auto_topup_enabled": true,
+    "auto_topup_available": true,
+    "auto_topup_status": "ready",
+    "auto_topup_threshold_cents": 500,
+    "auto_topup_amount_cents": 2500
+  },
+  "free_credit": {
+    "granted_cents": 0,
+    "remaining_cents": 0
+  },
+  "daily": [
+    {
+      "day": "2026-12-22",
+      "project_id": "dev_prj_0a1b2c3d4e5f60718293a4b5c6d7e8f9",
+      "api_key_id": "dev_key_5f0c2b7d9e6a4c1f8b3d7a2e9c4f6b10",
+      "sku": "asr_batch_seconds",
+      "audio_received_ms": 3600000,
+      "audio_processed_ms": 2915000,
+      "format_tokens": 0,
+      "requests": 412,
+      "cost_microcents": 25200000
+    }
+  ]
+}
+```
+
+- **`from`, `to`**. `YYYY-MM-DD`, in UTC. Both ends are included.
+- **`project_id`**. Limits `daily` to one project.
+- **`key_id`**. Limits `daily` to one key.
+
+The filters apply to `daily` only. Balance and month-to-date spend always cover the whole account. `_cents` values are rounded down to whole cents, so sum `cost_microcents` for exact totals. `daily` has one row per day, project, key, and `sku`.
+
+- **`billing_mode`**. `prepaid`.
+- **`status`**. `active`, `exhausted` (no credits left), `suspended` (contact support).
+- **`tier`**. `free`, `build`, `scale`, `enterprise`. See [account limits](/speech-api/errors-and-limits#account-limits).
