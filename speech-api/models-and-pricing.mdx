@@ -55,7 +55,6 @@ Send `runtime=cloud`. Without it, the list also includes local models, which you
 
 - **`asr_batch_seconds`**. Audio second, with a floor for each usage event. Default: 7,000 microcents per billing unit ($0.0042 per minute).
 - **`asr_realtime_seconds`**. Audio second, with no minimum. Default: 10,000 microcents per billing unit ($0.0060 per minute).
-- **`llm_tokens`**. 1,000 input and output tokens combined. Default: 0 microcents (formatting is included in the flat per-minute audio rate).
 
 Audio is metered in milliseconds, including silence. For each batch usage event, billing uses the greater of its audio duration or 1 second multiplied by its request count. A dollar is 100,000,000 microcents. Applied add-ons such as `format`, `tone`, `vocab` and `diarize` stack on the audio rate when their configured rate is nonzero.
 
@@ -71,8 +70,7 @@ Rates may differ by account. The pricing request at the top of this page returns
   "test_key_billing": "same_as_live",
   "base_rates": {
     "asr_batch_seconds": 7000,
-    "asr_realtime_seconds": 10000,
-    "llm_tokens": 0
+    "asr_realtime_seconds": 10000
   },
   "stacked_addons": {
     "format": 0,
@@ -83,13 +81,12 @@ Rates may differ by account. The pricing request at the top of this page returns
   },
   "base_rate_units": {
     "asr_batch_seconds": "second",
-    "asr_realtime_seconds": "second",
-    "llm_tokens": "1000_tokens"
+    "asr_realtime_seconds": "second"
   }
 }
 ```
 
-For audio, multiply billable seconds by the base microcents per second plus the per-second rates of any applied add-ons. Divide by 100,000,000 to get dollars. At the example batch base rate, 10 minutes costs `600 * 7000 / 100000000`, or $0.0420 before add-ons. Apply the separate token rate only to `llm_tokens` usage rows. Batch and realtime audio events bill audio and enabled add-ons.
+Multiply billable audio seconds by the base microcents per second plus the per-second rates of any applied add-ons. Divide by 100,000,000 to get dollars. At the example batch base rate, 10 minutes costs `600 * 7000 / 100000000`, or $0.0420 before add-ons.
 
 ## Billing
 

@@ -769,8 +769,7 @@
         "type": "string",
         "enum": [
           "asr_batch_seconds",
-          "asr_realtime_seconds",
-          "llm_tokens"
+          "asr_realtime_seconds"
         ]
       },
       "EphemeralTokenRequest": {
@@ -974,15 +973,11 @@
               },
               "asr_realtime_seconds": {
                 "type": "number"
-              },
-              "llm_tokens": {
-                "type": "number"
               }
             },
             "required": [
               "asr_batch_seconds",
-              "asr_realtime_seconds",
-              "llm_tokens"
+              "asr_realtime_seconds"
             ],
             "description": "Microcents. 1 cent is 1,000,000 microcents. Price per unit in base_rate_units."
           },
@@ -1024,16 +1019,11 @@
               "asr_realtime_seconds": {
                 "type": "string",
                 "const": "second"
-              },
-              "llm_tokens": {
-                "type": "string",
-                "const": "1000_tokens"
               }
             },
             "required": [
               "asr_batch_seconds",
-              "asr_realtime_seconds",
-              "llm_tokens"
+              "asr_realtime_seconds"
             ]
           },
           "test_key_billing": {
