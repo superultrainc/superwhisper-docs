@@ -55,7 +55,7 @@ Send `runtime=cloud`. Without it, the list also includes local models, which you
 
 - **`asr_batch_seconds`**. Audio second, with a floor for each usage event. Default: 7,000 microcents per billing unit ($0.0042 per minute).
 - **`asr_realtime_seconds`**. Audio second, with no minimum. Default: 10,000 microcents per billing unit ($0.0060 per minute).
-- **`llm_tokens`**. 1,000 input and output tokens combined. Default: 15,000 microcents per billing unit ($0.00015 per 1,000 tokens).
+- **`llm_tokens`**. 1,000 input and output tokens combined. Default: 0 microcents (formatting is included in the flat per-minute audio rate).
 
 Audio is metered in milliseconds, including silence. For each batch usage event, billing uses the greater of its audio duration or 1 second multiplied by its request count. A dollar is 100,000,000 microcents. Applied add-ons such as `format`, `tone`, `vocab` and `diarize` stack on the audio rate when their configured rate is nonzero.
 
@@ -72,7 +72,7 @@ Rates may differ by account. The pricing request at the top of this page returns
   "base_rates": {
     "asr_batch_seconds": 7000,
     "asr_realtime_seconds": 10000,
-    "llm_tokens": 15000
+    "llm_tokens": 0
   },
   "stacked_addons": {
     "format": 0,
