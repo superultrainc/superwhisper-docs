@@ -429,6 +429,14 @@
       "destination": "/billing/plans"
     },
     {
+      "source": "/pricing",
+      "destination": "/billing/plans"
+    },
+    {
+      "source": "/models/how-we-benchmark",
+      "destination": "/models/benchmarks"
+    },
+    {
       "source": "/billing/refunds",
       "destination": "/billing/manage-subscription"
     }
